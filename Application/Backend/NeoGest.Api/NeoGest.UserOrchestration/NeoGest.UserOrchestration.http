@@ -1,0 +1,6 @@
+@NeoGest.UserOrchestration_HostAddress = http://localhost:5219
+
+GET {{NeoGest.UserOrchestration_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
