@@ -6,17 +6,31 @@ import { Landing } from './app/pages/landing/landing';
 import { Notfound } from './app/pages/notfound/notfound';
 import { UserProfile } from '@/pages/UserProfile/userprofile';
 import { UserManag } from '@/pages/UserManag/usermanag';
-import { RoleManag } from '@/pages/RoleManag/usermanag';
+import { RoleManag } from '@/pages/RoleManag/rolemanag';
+
+import { authGuard } from './app/guard/auth.guard';
+import { roleGuard } from './app/guard/role.guard';
 
 export const appRoutes: Routes = [
     {
         path: '',
         component: AppLayout,
+        canActivate: [authGuard],
         children: [
             { path: '', component: Dashboard },
-            {path:'myprofile',component:UserProfile},
-            {path:'usermanag',component:UserManag},
-            {path:'rolemanag',component:RoleManag},
+            {
+                path: 'usermanag',
+                component: UserManag,
+                canActivate: [roleGuard],
+                data: { roles: ['Admin'] }
+            },
+            {
+                path: 'rolemanag',
+                component: RoleManag,
+                canActivate: [roleGuard],
+                data: { roles: ['Admin'] }
+            },
+            { path: 'myprofile', component: UserProfile },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },
             { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }
