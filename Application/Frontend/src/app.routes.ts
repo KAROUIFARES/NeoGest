@@ -7,6 +7,7 @@ import { Notfound } from './app/pages/notfound/notfound';
 import { UserProfile } from '@/pages/UserProfile/userprofile';
 import { UserManag } from '@/pages/UserManag/usermanag';
 import { RoleManag } from '@/pages/RoleManag/rolemanag';
+import { ProductManag } from '@/pages/ProductManag/productmanag';
 
 import { authGuard } from './app/guard/auth.guard';
 import { roleGuard } from './app/guard/role.guard';
@@ -29,6 +30,12 @@ export const appRoutes: Routes = [
                 component: RoleManag,
                 canActivate: [roleGuard],
                 data: { roles: ['Admin'] }
+            },
+            {
+                path: 'productmanag',
+                component: ProductManag,
+                canActivate: [roleGuard],
+                data: { roles: ['Admin', 'ManagerEntrepot', 'HubManager'] }
             },
             { path: 'myprofile', component: UserProfile },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
