@@ -17,7 +17,9 @@ namespace NeoGest.UserOrchestration.Helpers
                 Email:       user.Email ?? "",
                 Phone:       user.Phone ?? "",
                 Role:        user.Role ?? "Employee",
-                UserName:    user.UserName ?? ""
+                RoleId:      user.RoleId,
+                UserName:    user.UserName ?? "",
+                ThemeMode:   user.ThemeMode ?? "light"
             );
         }
     }

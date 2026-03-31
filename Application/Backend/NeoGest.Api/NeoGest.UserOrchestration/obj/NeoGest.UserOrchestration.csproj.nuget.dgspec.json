@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj": {}
+    "c:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj": {
+    "c:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
+        "projectUniqueName": "c:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
         "projectName": "NeoGest.UserOrchestration",
-        "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
+        "projectPath": "c:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
         "packagesPath": "C:\\Users\\Fares\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\obj\\",
+        "outputPath": "c:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Fares\\AppData\\Roaming\\NuGet\\NuGet.Config"

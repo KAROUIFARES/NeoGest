@@ -35,6 +35,16 @@ namespace NeGesto.UserOrchestration.Entites
         public string Role { get; set; } = string.Empty;
 
         /// <summary>
+        /// Identifiant unique du rôle.
+        /// </summary>
+        public Guid RoleId { get; set; }
+
+        /// <summary>
+        /// Mode de l'interface choisi par l'utilisateur (light/dark).
+        /// </summary>
+        public string ThemeMode { get; set; } = "light";
+
+        /// <summary>
         /// Identifiant du badge RFID physique associé à l'utilisateur.
         /// Utilisé pour le pointage et le contrôle d'accès.
         /// </summary>

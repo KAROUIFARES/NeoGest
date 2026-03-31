@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\src\\NeoGest.Common\\NeoGest.Common.csproj": {}
+    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\src\\NeoGest.Common\\NeoGest.Common.csproj": {
+    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\src\\NeoGest.Common\\NeoGest.Common.csproj",
+        "projectUniqueName": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj",
         "projectName": "NeoGest.Common",
-        "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\src\\NeoGest.Common\\NeoGest.Common.csproj",
+        "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj",
         "packagesPath": "C:\\Users\\Fares\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\src\\NeoGest.Common\\obj\\",
+        "outputPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Fares\\AppData\\Roaming\\NuGet\\NuGet.Config"

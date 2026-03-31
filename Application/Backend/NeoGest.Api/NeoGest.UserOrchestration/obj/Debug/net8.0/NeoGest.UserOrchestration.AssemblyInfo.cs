@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NeoGest.UserOrchestration")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fe7b1b0cb8e77b41121e749ebb13fefaea51489f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d4fe55046c00efa4fba73265d49589b44d8bd3e0")]
 [assembly: System.Reflection.AssemblyProductAttribute("NeoGest.UserOrchestration")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NeoGest.UserOrchestration")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

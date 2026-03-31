@@ -6,9 +6,13 @@ using NeoGest.ProductService.Services;
 
 namespace NeoGest.ProductService.Controller
 {
+    /// <summary>
+    /// Contrôleur responsable de la gestion du catalogue des produits dans l'entrepôt.
+    /// Accessible par Admin, ManagerEntrepot, et HubManager.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "ManagerEntrepot,HubManager")]
+    [Authorize(Roles = "Admin,ManagerEntrepot,HubManager")]
     public class ProductController : ControllerBase
     {
         private readonly IProductService _productService;

@@ -38,8 +38,9 @@ namespace NeoGest.UserOrchestration.Extensions
             // 2. Création de l'Administrateur par défaut
             var adminEmail = "admin@neogest.com";
             var adminUser  = await userManager.FindByEmailAsync(adminEmail);
+            var adminRoleEntity = await roleManager.FindByNameAsync("Admin");
 
-            if (adminUser == null)
+            if (adminUser == null && adminRoleEntity != null)
             {
                 logger.LogInformation("Création de l'Administrateur par défaut...");
 
@@ -50,6 +51,8 @@ namespace NeoGest.UserOrchestration.Extensions
                     FirstName = "Super",
                     LastName  = "Admin",
                     Role      = "Admin",
+                    RoleId    = adminRoleEntity.Id,
+                    ThemeMode = "light",
                     CanLogin  = true,
                     RFID_Tag  = "MASTER-BA-123",
                     Phone     = "0000000000"

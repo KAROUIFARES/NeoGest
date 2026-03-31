@@ -11,3 +11,16 @@ C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\Ne
 C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\src\NeoGest.Common\obj\Debug\net8.0\refint\NeoGest.Common.dll
 C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\src\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.pdb
 C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\src\NeoGest.Common\obj\Debug\net8.0\ref\NeoGest.Common.dll
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\bin\Debug\net8.0\NeoGest.Common.deps.json
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\bin\Debug\net8.0\NeoGest.Common.dll
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\bin\Debug\net8.0\NeoGest.Common.pdb
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.csproj.AssemblyReference.cache
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.AssemblyInfoInputs.cache
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.AssemblyInfo.cs
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.csproj.CoreCompileInputs.cache
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.sourcelink.json
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.dll
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\refint\NeoGest.Common.dll
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\NeoGest.Common.pdb
+C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\obj\Debug\net8.0\ref\NeoGest.Common.dll

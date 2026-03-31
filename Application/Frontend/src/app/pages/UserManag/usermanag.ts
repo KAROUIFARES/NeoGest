@@ -65,13 +65,13 @@ interface RoleOption { label: string; value: string; }
 
         <!-- ─── Header ────────────────────────────────────────────────────── -->
         <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-semibold">Gestion des Utilisateurs</h2>
+            <h2 class="text-2xl font-semibold">User Management</h2>
             <p-button
-                label="Ajouter un employé"
+                label="Add Employee"
                 icon="pi pi-user-plus"
                 severity="success"
                 (click)="openAddDialog()"
-                pTooltip="Créer un nouvel employé"
+                pTooltip="Create a new employee"
                 tooltipPosition="bottom">
             </p-button>
         </div>
@@ -81,12 +81,12 @@ interface RoleOption { label: string; value: string; }
                  responsiveLayout="scroll" [rowHover]="true">
             <ng-template pTemplate="header">
                 <tr>
-                    <th pSortableColumn="firstName">Nom <p-sortIcon field="firstName"></p-sortIcon></th>
+                    <th pSortableColumn="firstName">Name <p-sortIcon field="firstName"></p-sortIcon></th>
                     <th>Email</th>
-                    <th>Téléphone</th>
-                    <th>Rôle</th>
-                    <th style="width:11rem">Statut compte</th>
-                    <th style="width:9rem">Présence</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th style="width:11rem">Account Status</th>
+                    <th style="width:9rem">Attendance</th>
                     <th style="width:9rem">Actions</th>
                 </tr>
             </ng-template>
@@ -104,18 +104,18 @@ interface RoleOption { label: string; value: string; }
                             <p-toggleswitch
                                 [(ngModel)]="user.canLogin"
                                 (onChange)="toggleUserStatus(user)"
-                                pTooltip="Activer / Désactiver le compte"
+                                pTooltip="Enable / Disable account"
                                 tooltipPosition="bottom">
                             </p-toggleswitch>
                             <p-tag
-                                [value]="user.canLogin ? 'Actif' : 'Désactivé'"
+                                [value]="user.canLogin ? 'Active' : 'Disabled'"
                                 [severity]="user.canLogin ? 'success' : 'danger'">
                             </p-tag>
                         </div>
                     </td>
                     <td>
                         <p-tag
-                            [value]="user.isClockedIn ? 'Présent' : 'Absent'"
+                            [value]="user.isClockedIn ? 'Present' : 'Absent'"
                             [severity]="user.isClockedIn ? 'success' : 'secondary'"
                             [rounded]="true"
                             icon="pi pi-map-marker">
@@ -128,7 +128,7 @@ interface RoleOption { label: string; value: string; }
                                 [rounded]="true" [text]="true"
                                 severity="info"
                                 (click)="openEditDialog(user)"
-                                pTooltip="Modifier l'utilisateur"
+                                pTooltip="Edit user"
                                 tooltipPosition="bottom">
                             </p-button>
                             <p-button
@@ -136,7 +136,15 @@ interface RoleOption { label: string; value: string; }
                                 [rounded]="true" [text]="true"
                                 severity="warn"
                                 (click)="openPasswordDialog(user)"
-                                pTooltip="Changer le mot de passe"
+                                pTooltip="Change password"
+                                tooltipPosition="bottom">
+                            </p-button>
+                            <p-button
+                                icon="pi pi-credit-card"
+                                [rounded]="true" [text]="true"
+                                severity="secondary"
+                                (click)="openRfidDialog(user)"
+                                pTooltip="Assign RFID badge"
                                 tooltipPosition="bottom">
                             </p-button>
                         </div>
@@ -145,14 +153,14 @@ interface RoleOption { label: string; value: string; }
             </ng-template>
 
             <ng-template pTemplate="emptymessage">
-                <tr><td colspan="7" class="text-center py-6 text-gray-400">Aucun utilisateur trouvé.</td></tr>
+                <tr><td colspan="7" class="text-center py-6 text-gray-400">No users found.</td></tr>
             </ng-template>
         </p-table>
 
         <!-- ═══════════════ DIALOG : AJOUTER UN EMPLOYÉ ═══════════════════ -->
         <p-dialog
             [(visible)]="showAddDialog"
-            header="Nouvel Employé"
+            header="New Employee"
             [modal]="true"
             [style]="{width: '680px', minHeight: '600px'}"
             [contentStyle]="{overflow: 'visible', minHeight: '460px'}"
@@ -163,106 +171,98 @@ interface RoleOption { label: string; value: string; }
             <form [formGroup]="addForm">
                 <div class="form-grid">
 
-                    <!-- Prénom -->
+                    <!-- First Name -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Prénom <span class="text-red-500">*</span></label>
-                        <input pInputText formControlName="firstName" placeholder="Ex: Jean" />
+                        <label class="font-medium text-sm">First Name <span class="text-red-500">*</span></label>
+                        <input pInputText formControlName="firstName" placeholder="e.g. John" />
                         <small class="field-error"
                             *ngIf="addForm.get('firstName')?.invalid && addForm.get('firstName')?.touched">
-                            Le prénom est obligatoire.
+                            First name is required.
                         </small>
                     </div>
 
-                    <!-- Nom -->
+                    <!-- Last Name -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Nom <span class="text-red-500">*</span></label>
-                        <input pInputText formControlName="lastName" placeholder="Ex: Dupont" />
+                        <label class="font-medium text-sm">Last Name <span class="text-red-500">*</span></label>
+                        <input pInputText formControlName="lastName" placeholder="e.g. Smith" />
                         <small class="field-error"
                             *ngIf="addForm.get('lastName')?.invalid && addForm.get('lastName')?.touched">
-                            Le nom est obligatoire.
+                            Last name is required.
                         </small>
                     </div>
 
-                    <!-- Nom d'utilisateur -->
+                    <!-- Username -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Nom d'utilisateur <span class="text-red-500">*</span></label>
-                        <input pInputText formControlName="userName" placeholder="Ex: jean.dupont" />
+                        <label class="font-medium text-sm">Username <span class="text-red-500">*</span></label>
+                        <input pInputText formControlName="userName" placeholder="e.g. john.smith" />
                         <small class="field-error"
                             *ngIf="addForm.get('userName')?.invalid && addForm.get('userName')?.touched">
-                            Le nom d'utilisateur est obligatoire.
+                            Username is required.
                         </small>
                     </div>
 
                     <!-- Email -->
                     <div class="flex flex-col gap-1">
                         <label class="font-medium text-sm">Email <span class="text-red-500">*</span></label>
-                        <input pInputText formControlName="email" type="email" placeholder="Ex: jean@neogest.fr" />
+                        <input pInputText formControlName="email" type="email" placeholder="e.g. john@neogest.com" />
                         <small class="field-error"
                             *ngIf="addForm.get('email')?.invalid && addForm.get('email')?.touched">
-                            Email invalide ou obligatoire.
+                            Valid email is required.
                         </small>
                     </div>
 
-                    <!-- Mot de passe -->
+                    <!-- Password -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Mot de passe <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">Password <span class="text-red-500">*</span></label>
                         <p-password
                             formControlName="password"
-                            placeholder="Min. 8 caractères"
+                            placeholder="Min. 8 characters"
                             [toggleMask]="true"
                             [feedback]="true"
-                            promptLabel="Entrez un mot de passe"
-                            weakLabel="Faible"
-                            mediumLabel="Moyen"
-                            strongLabel="Fort">
+                            promptLabel="Enter a password"
+                            weakLabel="Weak"
+                            mediumLabel="Medium"
+                            strongLabel="Strong">
                         </p-password>
                         <small class="field-error"
                             *ngIf="addForm.get('password')?.invalid && addForm.get('password')?.touched">
-                            Mot de passe obligatoire (min. 8 caractères).
+                            Password is required (min. 8 characters).
                         </small>
                     </div>
 
-                    <!-- Téléphone -->
+                    <!-- Phone -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Téléphone</label>
-                        <input pInputText formControlName="phone" placeholder="Ex: +213 555 123 456" />
+                        <label class="font-medium text-sm">Phone</label>
+                        <input pInputText formControlName="phone" placeholder="e.g. +213 555 123 456" />
                     </div>
 
-                    <!-- Rôle -->
+                    <!-- Role -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Rôle <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">Role <span class="text-red-500">*</span></label>
                         <p-select
                             formControlName="role"
                             [options]="roleOptions"
                             optionLabel="label"
                             optionValue="value"
-                            placeholder="Sélectionner un rôle"
+                            placeholder="Select a role"
                             [style]="{width:'100%'}">
                         </p-select>
                         <small class="field-error"
                             *ngIf="addForm.get('role')?.invalid && addForm.get('role')?.touched">
-                            Le rôle est obligatoire.
+                            Role is required.
                         </small>
                     </div>
 
-                    <!-- Tag RFID -->
-                    <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Tag RFID <span class="text-red-500">*</span></label>
-                        <input pInputText formControlName="rfidTag" placeholder="Ex: RFID-0042" />
-                        <small class="field-error"
-                            *ngIf="addForm.get('rfidTag')?.invalid && addForm.get('rfidTag')?.touched">
-                            Le tag RFID est obligatoire.
-                        </small>
-                    </div>
+
 
                 </div>
             </form>
 
             <ng-template pTemplate="footer">
-                <p-button label="Annuler" icon="pi pi-times" [text]="true"
+                <p-button label="Cancel" icon="pi pi-times" [text]="true"
                     (click)="showAddDialog = false" [disabled]="saving">
                 </p-button>
-                <p-button label="Créer l'employé" icon="pi pi-check"
+                <p-button label="Create Employee" icon="pi pi-check"
                     severity="success"
                     (click)="submitAddUser()"
                     [loading]="saving"
@@ -285,46 +285,46 @@ interface RoleOption { label: string; value: string; }
             <form [formGroup]="editForm">
                 <div class="form-grid">
 
-                    <!-- Prénom -->
+                    <!-- First Name -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Prénom <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">First Name <span class="text-red-500">*</span></label>
                         <input pInputText formControlName="firstName" />
                         <small class="field-error"
                             *ngIf="editForm.get('firstName')?.invalid && editForm.get('firstName')?.touched">
-                            Le prénom est obligatoire.
+                            First name is required.
                         </small>
                     </div>
 
-                    <!-- Nom -->
+                    <!-- Last Name -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Nom <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">Last Name <span class="text-red-500">*</span></label>
                         <input pInputText formControlName="lastName" />
                         <small class="field-error"
                             *ngIf="editForm.get('lastName')?.invalid && editForm.get('lastName')?.touched">
-                            Le nom est obligatoire.
+                            Last name is required.
                         </small>
                     </div>
 
-                    <!-- Téléphone -->
+                    <!-- Phone -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Téléphone</label>
+                        <label class="font-medium text-sm">Phone</label>
                         <input pInputText formControlName="phone" placeholder="+213 …" />
                     </div>
 
-                    <!-- Rôle -->
+                    <!-- Role -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Rôle <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">Role <span class="text-red-500">*</span></label>
                         <p-select
                             formControlName="role"
                             [options]="roleOptions"
                             optionLabel="label"
                             optionValue="value"
-                            placeholder="Sélectionner un rôle"
+                            placeholder="Select a role"
                             [style]="{width:'100%'}">
                         </p-select>
                         <small class="field-error"
                             *ngIf="editForm.get('role')?.invalid && editForm.get('role')?.touched">
-                            Le rôle est obligatoire.
+                            Role is required.
                         </small>
                     </div>
 
@@ -332,10 +332,10 @@ interface RoleOption { label: string; value: string; }
             </form>
 
             <ng-template pTemplate="footer">
-                <p-button label="Annuler" icon="pi pi-times" [text]="true"
+                <p-button label="Cancel" icon="pi pi-times" [text]="true"
                     (click)="showEditDialog = false" [disabled]="saving">
                 </p-button>
-                <p-button label="Enregistrer" icon="pi pi-save"
+                <p-button label="Save" icon="pi pi-save"
                     severity="info"
                     (click)="submitEditUser()"
                     [loading]="saving"
@@ -356,37 +356,37 @@ interface RoleOption { label: string; value: string; }
 
             <form [formGroup]="passwordForm" class="flex flex-col gap-4 pt-1">
 
-                <!-- Nouveau mot de passe -->
+                <!-- New Password -->
                 <div class="flex flex-col gap-1">
-                    <label class="font-medium text-sm">Nouveau mot de passe <span class="text-red-500">*</span></label>
+                    <label class="font-medium text-sm">New Password <span class="text-red-500">*</span></label>
                     <p-password
                         formControlName="newPassword"
-                        placeholder="Min. 8 caractères"
+                        placeholder="Min. 8 characters"
                         [toggleMask]="true"
                         [feedback]="true"
-                        promptLabel="Entrez un mot de passe"
-                        weakLabel="Faible"
-                        mediumLabel="Moyen"
-                        strongLabel="Fort">
+                        promptLabel="Enter a password"
+                        weakLabel="Weak"
+                        mediumLabel="Medium"
+                        strongLabel="Strong">
                     </p-password>
                     <small class="field-error"
                         *ngIf="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched">
-                        Mot de passe obligatoire (min. 8 caractères).
+                        Password is required (min. 8 characters).
                     </small>
                 </div>
 
-                <!-- Confirmer -->
+                <!-- Confirm -->
                 <div class="flex flex-col gap-1">
-                    <label class="font-medium text-sm">Confirmer le mot de passe <span class="text-red-500">*</span></label>
+                    <label class="font-medium text-sm">Confirm Password <span class="text-red-500">*</span></label>
                     <p-password
                         formControlName="confirmNewPassword"
-                        placeholder="Répéter le mot de passe"
+                        placeholder="Repeat password"
                         [toggleMask]="true"
                         [feedback]="false">
                     </p-password>
                     <small class="field-error"
                         *ngIf="passwordForm.get('confirmNewPassword')?.touched && passwordForm.errors?.['passwordsMismatch']">
-                        Les mots de passe ne correspondent pas.
+                        Passwords do not match.
                     </small>
                     <small class="field-error"
                         *ngIf="passwordForm.get('confirmNewPassword')?.invalid && passwordForm.get('confirmNewPassword')?.touched && !passwordForm.errors?.['passwordsMismatch']">
@@ -397,14 +397,65 @@ interface RoleOption { label: string; value: string; }
             </form>
 
             <ng-template pTemplate="footer">
-                <p-button label="Annuler" icon="pi pi-times" [text]="true"
+                <p-button label="Cancel" icon="pi pi-times" [text]="true"
                     (click)="showPasswordDialog = false" [disabled]="saving">
                 </p-button>
-                <p-button label="Changer le mot de passe" icon="pi pi-lock"
+                <p-button label="Change Password" icon="pi pi-lock"
                     severity="warn"
                     (click)="submitChangePassword()"
                     [loading]="saving"
                     [disabled]="passwordForm.invalid || saving">
+                </p-button>
+            </ng-template>
+        </p-dialog>
+
+        <!-- ═══════════════ DIALOG : ASSIGNER UN BADGE RFID ════════════ -->
+        <p-dialog
+            [(visible)]="showRfidDialog"
+            [header]="'Badge RFID — ' + (selectedRfidUser?.firstName || '') + ' ' + (selectedRfidUser?.lastName || '')"
+            [modal]="true"
+            [style]="{width: '440px'}"
+            [draggable]="false"
+            [resizable]="false"
+            (onHide)="rfidInput = ''">
+
+            <div class="flex flex-col gap-5 pt-2">
+                <!-- Current badge -->
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-surface-100">
+                    <i class="pi pi-credit-card text-2xl"
+                       [ngClass]="selectedRfidUser?.rfidTag ? 'text-green-500' : 'text-orange-400'"></i>
+                    <div>
+                        <p class="font-semibold text-sm m-0">Current Badge</p>
+                        <p class="text-surface-500 text-sm m-0">{{ selectedRfidUser?.rfidTag || 'No badge assigned' }}</p>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <p class="text-surface-600 text-sm m-0">
+                    Enter the physical RFID badge ID to assign to this employee.
+                    ESP32 reader integration will be available soon.
+                </p>
+
+                <!-- Input field -->
+                <div class="flex flex-col gap-1">
+                    <label class="font-medium text-sm">Badge ID <span class="text-red-500">*</span></label>
+                    <input pInputText
+                           [(ngModel)]="rfidInput"
+                           placeholder="e.g. RFID-0042 or scanned UID"
+                           autofocus />
+                    <small class="text-surface-400 text-xs">Scan the card or enter the UID manually.</small>
+                </div>
+            </div>
+
+            <ng-template pTemplate="footer">
+                <p-button label="Cancel" icon="pi pi-times" [text]="true"
+                    (click)="showRfidDialog = false" [disabled]="saving">
+                </p-button>
+                <p-button label="Assign Badge" icon="pi pi-check"
+                    severity="success"
+                    (click)="submitRfidAssign()"
+                    [loading]="saving"
+                    [disabled]="!rfidInput.trim() || saving">
                 </p-button>
             </ng-template>
         </p-dialog>
@@ -421,7 +472,10 @@ export class UserManag implements OnInit {
     showAddDialog = false;
     showEditDialog = false;
     showPasswordDialog = false;
+    showRfidDialog = false;
     selectedUser: any = null;
+    selectedRfidUser: any = null;
+    rfidInput: string = '';
 
     roleOptions: RoleOption[] = [];
 
@@ -452,7 +506,7 @@ export class UserManag implements OnInit {
                     .filter(r => r.isEnabled)
                     .map(r => ({ label: r.name, value: r.id }));
             },
-            error: () => this.toast('warn', 'Attention', 'Impossible de charger la liste des rôles.')
+            error: () => this.toast('warn', 'Warning', 'Could not load the role list.')
         });
     }
 
@@ -465,8 +519,7 @@ export class UserManag implements OnInit {
             email: ['', [Validators.required, Validators.email]],
             password: ['', [Validators.required, Validators.minLength(8)]],
             phone: [''],
-            role: ['', Validators.required],
-            rfidTag: ['', Validators.required]
+            role: ['', Validators.required]
         });
 
         this.editForm = this.fb.group({
@@ -488,7 +541,7 @@ export class UserManag implements OnInit {
         this.http.get<any>(`${this.API_URL}/users`).subscribe({
             next: (res) => { this.users = res.data ?? res; this.loading = false; },
             error: () => {
-                this.toast('error', 'Erreur', 'Impossible de charger les utilisateurs.');
+                this.toast('error', 'Error', 'Could not load users.');
                 this.loading = false;
             }
         });
@@ -497,10 +550,10 @@ export class UserManag implements OnInit {
     // ─── Toggle status ─────────────────────────────────────────────────────
     toggleUserStatus(user: any): void {
         this.http.patch(`${this.API_URL}/${user.id}/status?canLogin=${user.canLogin}`, {}).subscribe({
-            next: (res: any) => this.toast('success', 'Statut mis à jour', res.message),
+            next: (res: any) => this.toast('success', 'Status Updated', res.message),
             error: () => {
                 user.canLogin = !user.canLogin;
-                this.toast('error', 'Erreur', 'Impossible de modifier le statut.');
+                this.toast('error', 'Error', 'Could not update account status.');
             }
         });
     }
@@ -525,19 +578,19 @@ export class UserManag implements OnInit {
             password: v.password,
             phone: v.phone || null,
             roleId: v.role,
-            rfid_Tag: v.rfidTag
+            rfid_Tag: null   // Assigné séparément via le bouton RFID
         };
 
         this.saving = true;
         this.http.post<any>(`${this.API_URL}/AddEmployee`, payload).subscribe({
             next: (res) => {
-                this.toast('success', 'Succès', res.message ?? 'Utilisateur créé avec succès.');
+                this.toast('success', 'Success', res.message ?? 'Employee created successfully.');
                 this.showAddDialog = false;
                 this.loadUsers();
             },
             error: (err) => {
-                const msg = err.error?.message ?? 'Échec de la création de l\'utilisateur.';
-                this.toast('error', 'Erreur', msg);
+                const msg = err.error?.message ?? 'Failed to create employee.';
+                this.toast('error', 'Error', msg);
             },
             complete: () => { this.saving = false; }
         });
@@ -546,13 +599,11 @@ export class UserManag implements OnInit {
     // ─── EDIT dialog ──────────────────────────────────────────────────────────
     openEditDialog(user: any): void {
         this.selectedUser = user;
-        // Trouver l'id du rôle correspondant au nom du rôle actuel de l'utilisateur
-        const matchedRole = this.roleOptions.find(r => r.label === user.role);
         this.editForm.setValue({
             firstName: user.firstName ?? '',
             lastName: user.lastName ?? '',
             phone: user.phone ?? '',
-            role: matchedRole?.value ?? ''
+            role: user.roleId ?? ''
         });
         this.showEditDialog = true;
     }
@@ -572,13 +623,13 @@ export class UserManag implements OnInit {
         this.saving = true;
         this.http.put<any>(`${this.API_URL}/${this.selectedUser.id}`, payload).subscribe({
             next: (res) => {
-                this.toast('success', 'Succès', res.message ?? 'Informations mises à jour.');
+                this.toast('success', 'Success', res.message ?? 'User updated successfully.');
                 this.showEditDialog = false;
                 this.loadUsers();
             },
             error: (err) => {
-                const msg = err.error?.message ?? 'Impossible de modifier l\'utilisateur.';
-                this.toast('error', 'Erreur', msg);
+                const msg = err.error?.message ?? 'Could not update user.';
+                this.toast('error', 'Error', msg);
             },
             complete: () => { this.saving = false; }
         });
@@ -604,12 +655,37 @@ export class UserManag implements OnInit {
         this.saving = true;
         this.http.patch<any>(`${this.API_URL}/admin/change-password/${this.selectedUser.id}`, payload).subscribe({
             next: (res) => {
-                this.toast('success', 'Succès', res.message ?? 'Mot de passe modifié.');
+                this.toast('success', 'Success', res.message ?? 'Password changed.');
                 this.showPasswordDialog = false;
             },
             error: (err) => {
-                const msg = err.error?.message ?? 'Impossible de changer le mot de passe.';
-                this.toast('error', 'Erreur', msg);
+                const msg = err.error?.message ?? 'Could not change password.';
+                this.toast('error', 'Error', msg);
+            },
+            complete: () => { this.saving = false; }
+        });
+    }
+
+    // ─── RFID ASSIGN dialog ──────────────────────────────────────────────────
+    openRfidDialog(user: any): void {
+        this.selectedRfidUser = user;
+        this.rfidInput = user.rfidTag ?? '';
+        this.showRfidDialog = true;
+    }
+
+    submitRfidAssign(): void {
+        if (!this.rfidInput.trim()) return;
+        this.saving = true;
+        this.http.patch<any>(`${this.API_URL}/${this.selectedRfidUser.id}/rfid`, { rfid_Tag: this.rfidInput.trim() }).subscribe({
+            next: (res) => {
+                this.toast('success', 'Badge Assigned', res.message ?? 'RFID tag updated.');
+                this.selectedRfidUser.rfidTag = this.rfidInput.trim();
+                this.showRfidDialog = false;
+                this.rfidInput = '';
+            },
+            error: (err) => {
+                const msg = err.error?.message ?? 'Could not assign RFID badge.';
+                this.toast('error', 'Error', msg);
             },
             complete: () => { this.saving = false; }
         });

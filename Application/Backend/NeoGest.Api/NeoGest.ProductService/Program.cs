@@ -103,6 +103,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Forcer l'écoute sur le port 5000
+app.Urls.Add("http://localhost:5000");
+
 // ================================================================
 //  PIPELINE HTTP
 // ================================================================
@@ -114,6 +117,16 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// ── SECURITY HEADERS ─────────────────────────────────────────────
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+    context.Response.Headers.Append("X-Frame-Options", "DENY");
+    context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
+    context.Response.Headers.Append("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    await next();
+});
 app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();

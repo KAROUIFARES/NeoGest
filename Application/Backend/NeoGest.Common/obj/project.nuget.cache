@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "c3f/UfKHyfk=",
+  "dgSpecHash": "97iCH3su/HI=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\src\\NeoGest.Common\\NeoGest.Common.csproj",
+  "projectFilePath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Fares\\.nuget\\packages\\awssdk.core\\3.7.100.14\\awssdk.core.3.7.100.14.nupkg.sha512",
     "C:\\Users\\Fares\\.nuget\\packages\\awssdk.securitytoken\\3.7.100.14\\awssdk.securitytoken.3.7.100.14.nupkg.sha512",

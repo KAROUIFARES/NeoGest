@@ -16,9 +16,11 @@ namespace NeoGest.User.UserOrchestration.Repository
         Task<ApiResponseObject> AddUserResponseAsync(AddUserRequest req);
         Task<UserViewDto?> GetUserByIdAsync(Guid userId);
         Task<IEnumerable<UserViewDto>> GetAllUsersAsync();
+        Task<IEnumerable<UserViewDto>> GetUsersByRoleAsync(string roleName);
         Task<ApiResponseObject> UpdateUserAsync(Guid userId, UpdateUserRequest req);
         Task<ApiResponseObject> ToggleUserStatusAsync(Guid userId, bool canLogin);
         Task<ApiResponseObject> UpdateUserRfidTagAsync(Guid userId, string newRfidTag);
+        Task<ApiResponseObject> UpdateThemeAsync(Guid userId, string themeMode);
         Task<ApiResponseObject> AdminChangePasswordAsync(Guid userId, AdminChangePasswordRequest req);
         
         // Roles

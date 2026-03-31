@@ -11,6 +11,8 @@ import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { ToolbarModule } from 'primeng/toolbar';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
+import { SelectButtonModule } from 'primeng/selectbutton';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { RealProductService, Product, ProductRequest } from '../service/real-product.service';
 
@@ -29,7 +31,9 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
         DialogModule,
         ToastModule,
         ToolbarModule,
-        ConfirmDialogModule
+        ConfirmDialogModule,
+        TooltipModule,
+        SelectButtonModule
     ],
     providers: [MessageService, ConfirmationService],
     template: `
@@ -37,29 +41,32 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
             <p-toast></p-toast>
             <p-toolbar styleClass="mb-4 gap-2">
                 <ng-template pTemplate="left">
-                    <p-button label="Nouveau" icon="pi pi-plus" severity="success" (onClick)="openNew()"></p-button>
+                    <div class="flex items-center gap-4">
+                        <p-button label="New Product" icon="pi pi-plus" severity="success" (onClick)="openNew()"></p-button>
+                        <p-selectButton [options]="stockFilterOptions" [(ngModel)]="selectedStockFilter" optionLabel="label" optionValue="value" (onChange)="applyStockFilter()"></p-selectButton>
+                    </div>
                 </ng-template>
             </p-toolbar>
 
-            <p-table #dt [value]="products" [rows]="10" [paginator]="true" [globalFilterFields]="['name', 'description', 'warehouseAddress']" [tableStyle]="{ 'min-width': '75rem' }" [rowHover]="true" dataKey="id" currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} produits" [showCurrentPageReport]="true">
+            <p-table #dt [value]="filteredProducts" [rows]="10" [paginator]="true" [globalFilterFields]="['name', 'description', 'warehouseAddress']" [tableStyle]="{ 'min-width': '75rem' }" [rowHover]="true" dataKey="id" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} products" [showCurrentPageReport]="true">
                 <ng-template pTemplate="caption">
                     <div class="flex align-items-center justify-content-between">
-                        <h5 class="m-0">Gérer les Produits</h5>
+                        <h5 class="m-0">Product Management</h5>
                         <span class="p-input-icon-left">
                             <i class="pi pi-search"></i>
-                            <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Rechercher..." />
+                            <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
                         </span>
                     </div>
                 </ng-template>
                 <ng-template pTemplate="header">
                     <tr>
-                        <th pSortableColumn="name">Nom <p-sortIcon field="name"></p-sortIcon></th>
+                        <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
                         <th>Description</th>
-                        <th pSortableColumn="price">Prix <p-sortIcon field="price"></p-sortIcon></th>
-                        <th pSortableColumn="quantity">Qté <p-sortIcon field="quantity"></p-sortIcon></th>
-                        <th>Entrée</th>
-                        <th>Expiration</th>
-                        <th>Adresse Entrepôt</th>
+                        <th pSortableColumn="price">Price <p-sortIcon field="price"></p-sortIcon></th>
+                        <th pSortableColumn="quantity">Qty <p-sortIcon field="quantity"></p-sortIcon></th>
+                        <th>Entry Date</th>
+                        <th>Expiry Date</th>
+                        <th>Warehouse Address</th>
                         <th>Actions</th>
                     </tr>
                 </ng-template>
@@ -73,60 +80,68 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
                         <td>{{ product.expiryDate | date : 'dd/MM/yyyy' }}</td>
                         <td>{{ product.warehouseAddress }}</td>
                         <td>
-                            <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" severity="success" (onClick)="editProduct(product)"></p-button>
-                            <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (onClick)="deleteProduct(product)"></p-button>
+                            <div class="flex gap-2 align-items-center">
+                                <p-button icon="pi pi-eye" [rounded]="true" [outlined]="true" severity="info" (onClick)="triggerLED(product)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></p-button>
+                                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" severity="success" (onClick)="editProduct(product)" pTooltip="edit product" tooltipPosition="bottom"></p-button>
+                            </div>
                         </td>
                     </tr>
                 </ng-template>
             </p-table>
 
-            <p-dialog [(visible)]="productDialog" [style]="{ width: '450px' }" header="Détails du Produit" [modal]="true" styleClass="p-fluid">
+            <p-dialog [(visible)]="productDialog" [style]="{ width: '600px' }" header="Product Details" [modal]="true" styleClass="p-fluid">
                 <ng-template pTemplate="content">
-                    <div class="field">
-                        <label for="name">Nom</label>
-                        <input type="text" pInputText id="name" [(ngModel)]="product.name" required autofocus />
-                        <small class="p-error" *ngIf="submitted && !product.name">Le nom est requis.</small>
-                    </div>
-                    <div class="field">
-                        <label for="description">Description</label>
-                        <textarea id="description" pInputTextarea [(ngModel)]="product.description" required rows="3" cols="20"></textarea>
-                    </div>
-
-                    <div class="formgrid grid">
-                        <div class="field col">
-                            <label for="price">Prix</label>
-                            <p-inputNumber id="price" [(ngModel)]="product.price" mode="currency" currency="TND" locale="fr-TN"></p-inputNumber>
+                    <div class="flex flex-col gap-3">
+                        <div class="flex flex-col gap-2">
+                            <label for="name" class="font-bold">Product Name <span class="text-red-500">*</span></label>
+                            <input type="text" pInputText id="name" [(ngModel)]="product.name" placeholder="e.g. RFID Sensor" required autofocus />
+                            <small class="p-error block" *ngIf="submitted && !product.name">Name is required.</small>
                         </div>
-                        <div class="field col">
-                            <label for="quantity">Quantité</label>
-                            <p-inputNumber id="quantity" [(ngModel)]="product.quantity"></p-inputNumber>
+                        <div class="flex flex-col gap-2">
+                            <label for="description" class="font-bold">Description</label>
+                            <textarea id="description" pInputTextarea [(ngModel)]="product.description" placeholder="Short product description..." rows="3"></textarea>
                         </div>
-                    </div>
 
-                    <div class="field">
-                        <label for="warehouseAddress">Adresse Entrepôt (Localisation)</label>
-                        <input type="text" pInputText id="warehouseAddress" [(ngModel)]="product.warehouseAddress" required />
-                    </div>
+                        <div class="flex gap-3">
+                            <div class="flex flex-col gap-2 w-full">
+                                <label for="price" class="font-bold">Unit Price</label>
+                                <p-inputNumber id="price" [(ngModel)]="product.price" mode="currency" currency="TND" locale="fr-TN" placeholder="0.00"></p-inputNumber>
+                            </div>
+                            <div class="flex flex-col gap-2 w-full">
+                                <label for="quantity" class="font-bold">Stock Quantity <span class="text-red-500">*</span></label>
+                                <p-inputNumber id="quantity" [(ngModel)]="product.quantity" placeholder="0" [showButtons]="true"></p-inputNumber>
+                            </div>
+                        </div>
 
-                    <div class="field">
-                        <label for="manufacturingDate">Date de Fabrication</label>
-                        <p-datepicker id="manufacturingDate" [(ngModel)]="manufacturingDate" [showIcon]="true"></p-datepicker>
-                    </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="warehouseAddress" class="font-bold">Warehouse Address <span class="text-red-500">*</span></label>
+                            <span class="p-input-icon-left w-full">
+                                <i class="pi pi-map-marker"></i>
+                                <input type="text" pInputText id="warehouseAddress" [(ngModel)]="product.warehouseAddress" placeholder="e.g. Row A, Shelf 3" class="w-full" required />
+                            </span>
+                            <small class="p-error block" *ngIf="submitted && !product.warehouseAddress">Address is required.</small>
+                        </div>
 
-                    <div class="field">
-                        <label for="entryDate">Date d'Entrée</label>
-                        <p-datepicker id="entryDate" [(ngModel)]="entryDate" [showIcon]="true"></p-datepicker>
-                    </div>
-
-                    <div class="field">
-                        <label for="expiryDate">Date d'Expiration (Périmer)</label>
-                        <p-datepicker id="expiryDate" [(ngModel)]="expiryDate" [showIcon]="true"></p-datepicker>
+                        <div class="flex gap-3 mt-2">
+                            <div class="flex flex-col gap-2 w-full">
+                                <label for="manufacturingDate" class="font-bold text-sm">Manufacturing</label>
+                                <p-datepicker id="manufacturingDate" [(ngModel)]="manufacturingDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" class="w-full"></p-datepicker>
+                            </div>
+                            <div class="flex flex-col gap-2 w-full">
+                                <label for="entryDate" class="font-bold text-sm">Entry Date</label>
+                                <p-datepicker id="entryDate" [(ngModel)]="entryDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" class="w-full"></p-datepicker>
+                            </div>
+                            <div class="flex flex-col gap-2 w-full">
+                                <label for="expiryDate" class="font-bold text-sm">Expiry Date</label>
+                                <p-datepicker id="expiryDate" [(ngModel)]="expiryDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" class="w-full"></p-datepicker>
+                            </div>
+                        </div>
                     </div>
                 </ng-template>
 
                 <ng-template pTemplate="footer">
-                    <p-button label="Annuler" icon="pi pi-times" [text]="true" (onClick)="hideDialog()"></p-button>
-                    <p-button label="Enregistrer" icon="pi pi-check" [text]="true" (onClick)="saveProduct()"></p-button>
+                    <p-button label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="hideDialog()"></p-button>
+                    <p-button label="Save" icon="pi pi-check" [text]="true" severity="success" (onClick)="saveProduct()"></p-button>
                 </ng-template>
             </p-dialog>
 
@@ -136,9 +151,17 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
 })
 export class ProductManag implements OnInit {
     products: Product[] = [];
+    filteredProducts: Product[] = [];
     productDialog: boolean = false;
     product: any = {};
     submitted: boolean = false;
+
+    // Filter properties
+    stockFilterOptions: any[] = [
+        { label: 'In Stock', value: 'inStock' },
+        { label: 'Out of Stock', value: 'outOfStock' }
+    ];
+    selectedStockFilter: string = 'inStock';
 
     // Dates helpers for calendar
     manufacturingDate: Date | null = null;
@@ -147,21 +170,47 @@ export class ProductManag implements OnInit {
 
     constructor(private productService: RealProductService, private messageService: MessageService, private confirmationService: ConfirmationService) {}
 
+    /**
+     * Component initialization hook. Loads products on startup.
+     */
     ngOnInit() {
         this.loadProducts();
     }
 
+    /**
+     * Fetches all products from the backend via RealProductService.
+     */
     loadProducts() {
         this.productService.getProducts().subscribe({
-            next: (data) => (this.products = data),
-            error: (err) => this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Impossible de charger les produits', life: 3000 })
+            next: (data) => {
+                this.products = data;
+                this.applyStockFilter();
+            },
+            error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load products.', life: 3000 })
         });
     }
 
+    /**
+     * Applies the selected stock filter to the product list.
+     */
+    applyStockFilter() {
+        if (this.selectedStockFilter === 'inStock') {
+            this.filteredProducts = this.products.filter(p => p.quantity > 0);
+        } else {
+            this.filteredProducts = this.products.filter(p => p.quantity <= 0);
+        }
+    }
+
+    /**
+     * Filters the product table globally across defined fields.
+     */
     onGlobalFilter(table: any, event: Event) {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
     }
 
+    /**
+     * Opens a dialog to create a completely new product.
+     */
     openNew() {
         this.product = {};
         this.manufacturingDate = null;
@@ -171,6 +220,10 @@ export class ProductManag implements OnInit {
         this.productDialog = true;
     }
 
+    /**
+     * Opens the dialog to edit an existing product.
+     * @param product The product object to edit
+     */
     editProduct(product: Product) {
         this.product = { ...product };
         this.manufacturingDate = new Date(product.manufacturingDate);
@@ -179,28 +232,39 @@ export class ProductManag implements OnInit {
         this.productDialog = true;
     }
 
+    /**
+     * Prompts the user for confirmation and deletes the product via the API.
+     * @param product The product to delete
+     */
     deleteProduct(product: Product) {
         this.confirmationService.confirm({
-            message: 'Êtes-vous sûr de vouloir supprimer ' + product.name + ' ?',
-            header: 'Confirmer',
+            message: 'Are you sure you want to delete ' + product.name + '?',
+            header: 'Confirm Deletion',
             icon: 'pi pi-exclamation-triangle',
             accept: () => {
                 this.productService.deleteProduct(product.id).subscribe({
                     next: () => {
                         this.products = this.products.filter((val) => val.id !== product.id);
-                        this.messageService.add({ severity: 'success', summary: 'Succès', detail: 'Produit supprimé', life: 3000 });
+                        this.applyStockFilter();
+                        this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Product deleted successfully.', life: 3000 });
                     },
-                    error: () => this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Échec de la suppression', life: 3000 })
+                    error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not delete product.', life: 3000 })
                 });
             }
         });
     }
 
+    /**
+     * Hides the product editor dialog without saving.
+     */
     hideDialog() {
         this.productDialog = false;
         this.submitted = false;
     }
 
+    /**
+     * Validates and saves the product (either creates a new one or updates an existing one).
+     */
     saveProduct() {
         this.submitted = true;
 
@@ -220,23 +284,38 @@ export class ProductManag implements OnInit {
                 this.productService.updateProduct(this.product.id, request).subscribe({
                     next: () => {
                         this.loadProducts();
-                        this.messageService.add({ severity: 'success', summary: 'Succès', detail: 'Produit mis à jour', life: 3000 });
+                        this.messageService.add({ severity: 'success', summary: 'Updated', detail: 'Product updated successfully.', life: 3000 });
                         this.productDialog = false;
                         this.product = {};
                     },
-                    error: () => this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Échec de la mise à jour', life: 3000 })
+                    error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not update product.', life: 3000 })
                 });
             } else {
                 this.productService.createProduct(request).subscribe({
                     next: () => {
                         this.loadProducts();
-                        this.messageService.add({ severity: 'success', summary: 'Succès', detail: 'Produit créé', life: 3000 });
+                        this.messageService.add({ severity: 'success', summary: 'Created', detail: 'Product created successfully.', life: 3000 });
                         this.productDialog = false;
                         this.product = {};
                     },
-                    error: () => this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Échec de la création', life: 3000 })
+                    error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not create product.', life: 3000 })
                 });
             }
         }
+    }
+
+    /**
+     * Triggers the corresponding LED on the warehouse hardware for a specific product item.
+     * @param product The targeted product whose physical location will light up
+     */
+    triggerLED(product: Product) {
+        console.log(`[LED] Signal sent to turn on LED at warehouse address: ${product.warehouseAddress}`);
+        this.messageService.add({
+            severity: 'info',
+            summary: 'LED Activated',
+            detail: `Product location (${product.warehouseAddress}) is highlighted.`,
+            life: 3000
+        });
+        // API call to actual hardware can be implemented here later
     }
 }

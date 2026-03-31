@@ -64,7 +64,8 @@ namespace NeoGest.User.UserOrchestration.Repository
                 Email     = req.Email,
                 Phone     = req.Phone,
                 Role      = roleEntity.Name!,
-                RFID_Tag  = req.RFID_Tag,
+                RoleId    = roleEntity.Id,
+                RFID_Tag  = req.RFID_Tag ?? string.Empty,   // RFID assigné séparément via l'interface
                 CanLogin  = true,
                 IsClockedIn = false
             };
@@ -92,6 +93,13 @@ namespace NeoGest.User.UserOrchestration.Repository
         {
             var users = _userManager.Users.ToList();
             return users.Select(u => u.ToUserViewDto());
+        }
+
+        /// <inheritdoc/>
+        public async Task<IEnumerable<UserViewDto>> GetUsersByRoleAsync(string roleName)
+        {
+            var usersInRole = await _userManager.GetUsersInRoleAsync(roleName);
+            return usersInRole.Select(u => u.ToUserViewDto());
         }
 
         /// <inheritdoc/>
@@ -135,6 +143,7 @@ namespace NeoGest.User.UserOrchestration.Repository
                 await _userManager.RemoveFromRolesAsync(user, currentRoles);
                 await _userManager.AddToRoleAsync(user, roleEntity.Name!);
                 user.Role = roleEntity.Name!;
+                user.RoleId = roleEntity.Id;
             }
 
             var result = await _userManager.UpdateAsync(user);
@@ -155,6 +164,20 @@ namespace NeoGest.User.UserOrchestration.Repository
             return result.Succeeded 
                 ? new ApiResponseObject(user.ToUserViewDto(), "Tag RFID mis à jour.", true)
                 : new ApiResponseObject(null, "Erreur lors de la mise à jour du tag.", false);
+        }
+
+        /// <inheritdoc/>
+        public async Task<ApiResponseObject> UpdateThemeAsync(Guid userId, string themeMode)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user is null) return new ApiResponseObject(null, "Utilisateur introuvable.", false);
+
+            user.ThemeMode = themeMode;
+            var result = await _userManager.UpdateAsync(user);
+
+            return result.Succeeded 
+                ? new ApiResponseObject(user.ToUserViewDto(), "Thème mis à jour avec succès.", true)
+                : new ApiResponseObject(null, "Erreur lors de la mise à jour du thème.", false);
         }
 
         // ╔══════════════════════════════════════════════════════╗

@@ -45,6 +45,14 @@ namespace NeoGest.UserOrchestration.Controller
             return Ok(users);
         }
 
+        [HttpGet("hubagents")]
+        [Authorize(Roles = "Admin,HubManager")]
+        public async Task<IActionResult> GetHubAgentsAsync()
+        {
+            var users = await _repository.GetUsersByRoleAsync("HubAgent");
+            return Ok(users);
+        }
+
         [HttpGet("{userId}")]
         [Authorize]
         public async Task<IActionResult> GetUserByIdAsync(Guid userId)
@@ -58,6 +66,14 @@ namespace NeoGest.UserOrchestration.Controller
         public async Task<IActionResult> ToggleUserStatusAsync(Guid userId, [FromQuery] bool canLogin)
         {
             var response = await _repository.ToggleUserStatusAsync(userId, canLogin);
+            return response.Status ? Ok(response) : BadRequest(response);
+        }
+
+        [HttpPatch("{userId}/theme")]
+        [Authorize]
+        public async Task<IActionResult> UpdateThemeAsync(Guid userId, [FromQuery] string themeMode)
+        {
+            var response = await _repository.UpdateThemeAsync(userId, themeMode);
             return response.Status ? Ok(response) : BadRequest(response);
         }
 

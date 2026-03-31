@@ -1,46 +1,56 @@
-# NeoGest - Système de Gestion d'Entrepôt
+# NeoGest - Warehouse Management System
 
-NeoGest est une solution complète de gestion d'entrepôt utilisant une architecture microservices pour le backend et Angular (PrimeNG) pour le frontend.
+NeoGest is a modular warehouse management solution built with a microservices architecture for the backend and a modern Angular (PrimeNG) frontend.
 
-## Architecture
+## 🏗 Architecture
 
-- **Backend** : ASP.NET Core 8.0, MongoDB, Redis, JWT, RabbitMQ (MassTransit).
-- **Frontend** : Angular 18+, PrimeNG v18.
+- **Backend**: ASP.NET Core 8.0, MongoDB, Redis, JWT, RabbitMQ (MassTransit).
+- **Frontend**: Angular 18+, PrimeNG v18, Tailwind CSS.
 
-## Fonctionnalités implémentées
+## 🚀 Key Features
 
-### Authentification & Autorisation
-- Connexion sécurisée avec JWT.
-- Refresh Tokens gérés via Redis.
-- Rôles : **Admin**, **HubManager**, **HubAgent**.
-- Redirection basée sur les rôles après connexion.
-- Accès universel au profil (`/me`) pour tous les utilisateurs authentifiés.
+### 🔐 Authentication & Authorization
+- **JWT-Based Security**: Secure login and session handling.
+- **Session Management**: Refresh tokens and session stores powered by Redis.
+- **RBAC**: Role-Based Access Control featuring roles like **Admin**, **HubManager**, **ManagerEntrepot**, and **HubAgent**.
+- **English Localized**: All user interfaces are fully translated into English.
 
-### Gestion des Utilisateurs (Admin uniquement)
-- Liste complète des employés.
-- Création de nouveaux employés avec attribution de rôle.
-- Modification des informations et des tags RFID.
-- Activation/Désactivation des comptes.
-- Changement de mot de passe forcé par l'admin.
+### 👥 System Administration (Admin Only)
+- **User Lifecycle**: Complete dashboard to manage employees (Creation, Modification, Activation/Deactivation).
+- **Role Management**: Dedicated interface to manage system roles and permissions.
+- **Independent RFID Workflow**: Decoupled RFID tag assignment allows creating users without an immediate physical badge. Badges are assigned via a dedicated post-creation scan action.
+- **Force Password Reset**: Administrative control to reset user credentials.
 
-### Gestion des Rôles (Admin uniquement)
-- Interface dédiée pour la gestion des rôles.
-- Ajout, modification et suppression de rôles directement depuis l'interface.
+### 📦 Warehouse & Product Management
+- **Smart Stock Filtering**: Toggle between "In Stock" and "Out of Stock" items for efficient inventory review.
+- **Physical Tracking**: Assign warehouse addresses to products and trigger physical LED signals for rapid item location.
+- **Full CRUD Ops**: Detailed product tracking including manufacturing, entry, and expiry dates.
+- **Agent Attendance**: Real-time monitoring of Hub Agent presence and clock-in status for Hub Managers.
 
-## Installation et Lancement
+### 📊 Role-Specific Dashboards
+- **Tailored Views**: Custom dashboard experiences for each role (e.g., Attendance for agents, Inventory for managers, System control for admins).
+- **Quick Actions**: Integrated navigation tiles for the most common tasks based on the user's role.
 
-### Backend
-1. Assurez-vous que MongoDB, Redis et RabbitMQ sont lancés localement.
-2. Naviguez vers `Backend/NeoGest.Api/NeoGest.UserOrchestration`.
-3. Exécutez `dotnet run`.
-   - L'API est accessible sur `http://localhost:5219`.
+## 🛠 Installation & Setup
 
-### Frontend
-1. Naviguez vers `Frontend`.
-2. Exécutez `npm install` (si nécessaire).
-3. Exécutez `npm run start` ou `npx ng serve`.
-   - L'application est accessible sur `http://localhost:4200`.
+### Prerequisites
+1. Ensure **MongoDB**, **Redis**, and **RabbitMQ** are running locally.
+2. Ensure you have the **.NET 8.0 SDK** and **Node.js** installed.
 
-## Identifiants par défaut
-- **Email** : `admin@neogest.com`
-- **Mot de passe** : `Admin123!`
+### Backend Services
+1. **User Orchestration Service**:
+   - Navigate to `Backend/NeoGest.Api/NeoGest.UserOrchestration`.
+   - Run `dotnet run` (Accessible on port `5219`).
+2. **Product Service**:
+   - Navigate to `Backend/NeoGest.Api/NeoGest.ProductService`.
+   - Run `dotnet run` (Accessible on port `5000`).
+
+### Frontend Application
+1. Navigate to the `Frontend` directory.
+2. Run `npm install` (first time only).
+3. Run `npx ng serve` or `npm run start`.
+4. Open your browser at `http://localhost:4200`.
+
+## 🔑 Default Admin Account
+- **Email**: `admin@neogest.com`
+- **Password**: `Admin123!`

@@ -109,7 +109,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
                     <span>
                         <span class="status-dot" [style.background-color]="profile?.canLogin ? '#22c55e' : '#ef4444'"></span>
                         <span class="text-sm" [class.text-green-500]="profile?.canLogin" [class.text-red-500]="!profile?.canLogin">
-                            {{profile?.canLogin ? 'Compte actif' : 'Compte désactivé'}}
+                            {{profile?.canLogin ? 'Account Active' : 'Account Disabled'}}
                         </span>
                     </span>
                 </div>
@@ -124,20 +124,20 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
             <!-- ── Informations personnelles ────────────────────────────────── -->
             <div>
                 <div class="section-title">
-                    <i class="pi pi-user mr-2" style="color: #6366f1"></i>Informations personnelles
+                    <i class="pi pi-user mr-2" style="color: #6366f1"></i>Personal Information
                 </div>
 
                 <ng-container *ngIf="!loadingProfile; else skeletonInfo">
                     <div class="info-row">
-                        <span class="info-label">Prénom</span>
+                        <span class="info-label">First Name</span>
                         <span class="info-value">{{profile?.firstName || '—'}}</span>
                     </div>
                     <div class="info-row">
-                        <span class="info-label">Nom</span>
+                        <span class="info-label">Last Name</span>
                         <span class="info-value">{{profile?.lastName || '—'}}</span>
                     </div>
                     <div class="info-row">
-                        <span class="info-label">Identifiant</span>
+                        <span class="info-label">Username</span>
                         <span class="info-value font-mono text-sm">{{profile?.userName || '—'}}</span>
                     </div>
                     <div class="info-row">
@@ -145,18 +145,18 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
                         <span class="info-value">{{profile?.email || '—'}}</span>
                     </div>
                     <div class="info-row">
-                        <span class="info-label">Téléphone</span>
+                        <span class="info-label">Phone</span>
                         <span class="info-value">{{profile?.phone || '—'}}</span>
                     </div>
                     <div class="info-row">
-                        <span class="info-label">Tag RFID</span>
+                        <span class="info-label">RFID Tag</span>
                         <p-chip *ngIf="profile?.rfid_Tag" [label]="profile?.rfid_Tag" icon="pi pi-wifi"></p-chip>
                         <span *ngIf="!profile?.rfid_Tag" class="info-value">—</span>
                     </div>
                     <div class="info-row">
-                        <span class="info-label">Présence</span>
+                        <span class="info-label">Attendance</span>
                         <p-tag
-                            [value]="profile?.isClockedIn ? 'Présent' : 'Absent'"
+                            [value]="profile?.isClockedIn ? 'Present' : 'Absent'"
                             [severity]="profile?.isClockedIn ? 'success' : 'secondary'"
                             [rounded]="true"
                             icon="pi pi-map-marker">
@@ -175,66 +175,66 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
             <!-- ── Changer le mot de passe ───────────────────────────────── -->
             <div>
                 <div class="section-title">
-                    <i class="pi pi-lock mr-2" style="color: #f59e0b"></i>Changer mon mot de passe
+                    <i class="pi pi-lock mr-2" style="color: #f59e0b"></i>Change My Password
                 </div>
 
                 <form [formGroup]="passwordForm" class="flex flex-col gap-4">
 
                     <!-- Mot de passe actuel -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Mot de passe actuel <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">Current Password <span class="text-red-500">*</span></label>
                         <p-password
                             formControlName="currentPassword"
-                            placeholder="Votre mot de passe actuel"
+                            placeholder="Your current password"
                             [toggleMask]="true"
                             [feedback]="false">
                         </p-password>
                         <small class="field-error"
                             *ngIf="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched">
-                            Le mot de passe actuel est obligatoire.
+                            Current password is required.
                         </small>
                     </div>
 
                     <!-- Nouveau mot de passe -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Nouveau mot de passe <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">New Password <span class="text-red-500">*</span></label>
                         <p-password
                             formControlName="newPassword"
-                            placeholder="Min. 8 caractères"
+                            placeholder="Min. 8 characters"
                             [toggleMask]="true"
                             [feedback]="true"
-                            promptLabel="Entrez un mot de passe"
-                            weakLabel="Faible"
-                            mediumLabel="Moyen"
-                            strongLabel="Fort">
+                            promptLabel="Enter a password"
+                            weakLabel="Weak"
+                            mediumLabel="Medium"
+                            strongLabel="Strong">
                         </p-password>
                         <small class="field-error"
                             *ngIf="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched">
-                            Nouveau mot de passe obligatoire (min. 8 caractères).
+                            New password is required (min. 8 characters).
                         </small>
                     </div>
 
                     <!-- Confirmer -->
                     <div class="flex flex-col gap-1">
-                        <label class="font-medium text-sm">Confirmer le mot de passe <span class="text-red-500">*</span></label>
+                        <label class="font-medium text-sm">Confirm Password <span class="text-red-500">*</span></label>
                         <p-password
                             formControlName="confirmNewPassword"
-                            placeholder="Répéter le nouveau mot de passe"
+                            placeholder="Repeat new password"
                             [toggleMask]="true"
                             [feedback]="false">
                         </p-password>
                         <small class="field-error"
                             *ngIf="passwordForm.get('confirmNewPassword')?.touched && passwordForm.errors?.['passwordsMismatch']">
-                            Les mots de passe ne correspondent pas.
+                            Passwords do not match.
                         </small>
                         <small class="field-error"
                             *ngIf="passwordForm.get('confirmNewPassword')?.invalid && passwordForm.get('confirmNewPassword')?.touched && !passwordForm.errors?.['passwordsMismatch']">
-                            La confirmation est obligatoire.
+                            Password confirmation is required.
                         </small>
                     </div>
 
                     <p-button
-                        label="Mettre à jour le mot de passe"
+                        label="Update Password"
                         icon="pi pi-lock"
                         severity="warn"
                         (click)="submitChangePassword()"
@@ -286,8 +286,8 @@ export class UserProfile implements OnInit {
         this.loadingProfile = true;
         this.http.get<any>(`${this.API_URL}/me`).subscribe({
             next : (data) => { this.profile = data; this.loadingProfile = false; },
-            error: ()     => {
-                this.toast('error', 'Erreur', 'Impossible de charger le profil.');
+            error: () => {
+                this.toast('error', 'Error', 'Could not load profile.');
                 this.loadingProfile = false;
             }
         });
@@ -304,19 +304,19 @@ export class UserProfile implements OnInit {
         const payload = { newPassword, confirmNewPassword };
 
         if (!this.profile?.id) {
-            this.toast('error', 'Erreur', 'Profil non chargé.');
+            this.toast('error', 'Error', 'Profile not loaded.');
             return;
         }
 
         this.savingPassword = true;
         this.http.patch<any>(`${this.API_URL}/admin/change-password/${this.profile.id}`, payload).subscribe({
             next : (res) => {
-                this.toast('success', 'Succès', res.message ?? 'Mot de passe mis à jour.');
+                this.toast('success', 'Success', res.message ?? 'Password updated.');
                 this.passwordForm.reset();
             },
             error: (err) => {
-                const msg = err.error?.message ?? 'Impossible de changer le mot de passe.';
-                this.toast('error', 'Erreur', msg);
+                const msg = err.error?.message ?? 'Could not change password.';
+                this.toast('error', 'Error', msg);
             },
             complete: () => { this.savingPassword = false; }
         });

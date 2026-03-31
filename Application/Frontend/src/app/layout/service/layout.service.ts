@@ -1,4 +1,5 @@
-import { Injectable, effect, signal, computed } from '@angular/core';
+import { Injectable, effect, signal, computed, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Subject } from 'rxjs';
 
 export interface layoutConfig {
@@ -78,7 +79,20 @@ export class LayoutService {
 
     private initialized = false;
 
+    private http = inject(HttpClient);
+
     constructor() {
+        try {
+            const userStr = localStorage.getItem('user_data');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                if (user && user.themeMode) {
+                    this._config.darkTheme = user.themeMode === 'dark';
+                    this.layoutConfig.set(this._config);
+                }
+            }
+        } catch (e) {}
+
         effect(() => {
             const config = this.layoutConfig();
             if (config) {
@@ -126,6 +140,26 @@ export class LayoutService {
         } else {
             document.documentElement.classList.remove('app-dark');
         }
+
+        try {
+            const userStr = localStorage.getItem('user_data');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                if (user && user.id) {
+                    const themeStr = _config.darkTheme ? 'dark' : 'light';
+                    // We only patch if it differs from current local storage to prevent loops
+                    if (user.themeMode !== themeStr) {
+                        this.http.patch(`http://localhost:5219/neogest/api/user/${user.id}/theme?themeMode=${themeStr}`, {}).subscribe({
+                            next: () => {
+                                user.themeMode = themeStr;
+                                localStorage.setItem('user_data', JSON.stringify(user));
+                            },
+                            error: () => {}
+                        });
+                    }
+                }
+            }
+        } catch (e) {}
     }
 
     private onTransitionEnd() {

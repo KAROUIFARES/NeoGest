@@ -48,9 +48,8 @@ namespace NeGesto.UserOrchestration.Dtos
         [Required(ErrorMessage = "Le rôle est obligatoire.")]
         Guid RoleId,
 
-        /// <summary>Identifiant du badge RFID associé à l'utilisateur.</summary>
-        [Required(ErrorMessage = "Le tag RFID est obligatoire.")]
-        string RFID_Tag
+        /// <summary>Identifiant du badge RFID associé à l'utilisateur (optionnel à la création).</summary>
+        string? RFID_Tag
     );
 
     /// <summary>
