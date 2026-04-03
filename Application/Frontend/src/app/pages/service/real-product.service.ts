@@ -29,7 +29,7 @@ export interface ProductRequest {
     providedIn: 'root'
 })
 export class RealProductService {
-    private apiUrl = 'http://localhost:5000/api/Product';
+    private apiUrl = 'http://localhost:5200/product'; // Routed by Ocelot to 5000/api/Product
 
     constructor(private http: HttpClient) {}
 

@@ -149,7 +149,7 @@ export class LayoutService {
                     const themeStr = _config.darkTheme ? 'dark' : 'light';
                     // We only patch if it differs from current local storage to prevent loops
                     if (user.themeMode !== themeStr) {
-                        this.http.patch(`http://localhost:5219/neogest/api/user/${user.id}/theme?themeMode=${themeStr}`, {}).subscribe({
+                        this.http.patch(`http://localhost:5200/neogest/api/user/${user.id}/theme?themeMode=${themeStr}`, {}).subscribe({
                             next: () => {
                                 user.themeMode = themeStr;
                                 localStorage.setItem('user_data', JSON.stringify(user));

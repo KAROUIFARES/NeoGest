@@ -74,7 +74,7 @@ export class Login {
                 if (res.user.role === 'Admin') {
                     this.router.navigate(['/usermanag']);
                 } else {
-                    this.router.navigate(['/']);
+                    this.router.navigate(['/dashboard']);
                 }
             },
             error: (err) => {

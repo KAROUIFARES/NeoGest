@@ -52,16 +52,48 @@ import { TagModule } from 'primeng/tag';
 export class HubAgents implements OnInit {
     agents: any[] = [];
     loadingAgents = true;
-    private API_URL_USER = 'http://localhost:5219/neogest/api/user';
+    private API_URL_USER = 'http://localhost:5200/neogest/api/user';
     private http = inject(HttpClient);
 
     constructor(private messageService: MessageService) {}
+
+    intervalId: any;
 
     /**
      * Component initialization hook.
      */
     ngOnInit() {
         this.loadAgents();
+        this.startSilentPolling();
+    }
+
+    ngOnDestroy() {
+        if (this.intervalId) clearInterval(this.intervalId);
+    }
+
+    /**
+     * Rafraichissement silencieux en arrière-plan
+     */
+    startSilentPolling() {
+        this.intervalId = setInterval(() => {
+            if (this.loadingAgents) return; // Ne pas interférer lors du 1er chargement
+
+            this.http.get<any>(`${this.API_URL_USER}/hubagents`).subscribe({
+                next: (res) => {
+                    const data = res.data ?? res;
+                    if (this.agents && this.agents.length === data.length) {
+                        data.forEach((newData: any) => {
+                            const existing = this.agents.find(a => a.id === newData.id);
+                            if (existing && existing.isClockedIn !== newData.isClockedIn) {
+                                existing.isClockedIn = newData.isClockedIn;
+                            }
+                        });
+                    } else {
+                        this.agents = data;
+                    }
+                }
+            });
+        }, 1500);
     }
 
     /**

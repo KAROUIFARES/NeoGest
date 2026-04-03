@@ -20,7 +20,7 @@ export interface AuthResponse {
     providedIn: 'root'
 })
 export class AuthService {
-    private readonly API_URL = 'http://localhost:5219/neogest/api/user';
+    private readonly API_URL = 'http://localhost:5200/neogest/api/user';
     private readonly ACCESS_TOKEN_KEY = 'access_token';
     private readonly REFRESH_TOKEN_KEY = 'refresh_token';
     private readonly USER_KEY = 'user_data';
@@ -28,9 +28,21 @@ export class AuthService {
     private http = inject(HttpClient);
     private router = inject(Router);
 
+    private sessionMonitor: any;
+
+    constructor() {
+        // Start monitor if already logged in on reload
+        if(this.getToken()) {
+            this.startSessionMonitor();
+        }
+    }
+
     login(credentials: LoginRequest): Observable<AuthResponse> {
         return this.http.post<AuthResponse>(`${this.API_URL}/login`, credentials).pipe(
-            tap((res) => this.saveTokens(res))
+            tap((res) => {
+                this.saveTokens(res);
+                this.startSessionMonitor();
+            })
         );
     }
 
@@ -47,6 +59,7 @@ export class AuthService {
     }
 
     private clearSession(): void {
+        if(this.sessionMonitor) clearInterval(this.sessionMonitor);
         localStorage.removeItem(this.ACCESS_TOKEN_KEY);
         localStorage.removeItem(this.REFRESH_TOKEN_KEY);
         localStorage.removeItem(this.USER_KEY);
@@ -60,7 +73,45 @@ export class AuthService {
     }
 
     isLoggedIn(): boolean {
-        return !!localStorage.getItem(this.ACCESS_TOKEN_KEY);
+        const token = this.getToken();
+        if (!token) return false;
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            if (payload.exp * 1000 < Date.now()) {
+                this.clearSession();
+                return false;
+            }
+            return true;
+        } catch(e) {
+            this.clearSession();
+            return false;
+        }
+    }
+
+    startSessionMonitor(): void {
+        if(this.sessionMonitor) clearInterval(this.sessionMonitor);
+        
+        // Vérifie toutes les 5 secondes l'expiration du JWT et la déconnexion RFID
+        this.sessionMonitor = setInterval(() => {
+            if (!this.isLoggedIn()) {
+                if(this.sessionMonitor) clearInterval(this.sessionMonitor);
+                return;
+            }
+            
+            this.http.get<any>(`${this.API_URL}/me`).subscribe({
+                next: (user) => {
+                    // Si l'utilisateur badge pour sortir -> isClockedIn devient false
+                    if (user && user.isClockedIn === false) {
+                        this.logout();
+                    }
+                },
+                error: (err) => {
+                    if(err.status === 401) {
+                        this.clearSession();
+                    }
+                }
+            });
+        }, 5000);
     }
 
     getToken(): string | null {
@@ -72,8 +123,8 @@ export class AuthService {
         return user ? JSON.parse(user).role : null;
     }
 
-    hasRole(roles: string[]): boolean {
-        const userRole = this.getRole();
-        return roles.includes(userRole || '');
+    getUserName(): string | null {
+        const user = localStorage.getItem(this.USER_KEY);
+        return user ? JSON.parse(user).firstName : null;
     }
 }

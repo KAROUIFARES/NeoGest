@@ -27,5 +27,10 @@ namespace NeoGest.User.UserOrchestration.Repository
         Task<IEnumerable<RoleDto>> GetAllRolesAsync();
         Task<ApiResponseObject> AddRoleAsync(AddRoleRequest req);
         Task<ApiResponseObject> ToggleRoleStatusAsync(string roleName, bool isEnabled);
+
+        // SGP Pointage
+        Task<MessageResponseDto> ProcessRfidScanAsync(string rfidTag);
+        Task<ApiResponseObject> AssignRfidTagAsync(Guid userId, string rfidTag);
+        Task<IEnumerable<NeGesto.UserOrchestration.Entites.AttendanceLog>> GetUserAttendanceAsync(Guid userId);
     }
 }

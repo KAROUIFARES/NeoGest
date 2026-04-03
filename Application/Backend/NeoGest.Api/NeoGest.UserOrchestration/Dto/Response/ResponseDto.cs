@@ -14,7 +14,8 @@ namespace NeGest.UserOrchestration.Dto.Response
         string Role,
         Guid RoleId,
         string? UserName,
-        string ThemeMode
+        string ThemeMode,
+        string? RfidTag
     );
 
     public record ApiResponseObject(UserViewDto? User, string Message, bool Status);

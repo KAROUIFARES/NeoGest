@@ -1,121 +1,169 @@
-/*
- * --------------------------------------------------------------------------------------------------------------------
- * Example sketch/program showing how to read new NUID from a PICC to serial.
- * --------------------------------------------------------------------------------------------------------------------
- * This is a MFRC522 library example; for further details and other examples see: https://github.com/miguelbalboa/rfid
- * 
- * Example sketch/program showing how to the read data from a PICC (that is: a RFID Tag or Card) using a MFRC522 based RFID
- * Reader on the Arduino SPI interface.
- * 
- * When the Arduino and the MFRC522 module are connected (see the pin layout below), load this sketch into Arduino IDE
- * then verify/compile and upload it. To see the output: use Tools, Serial Monitor of the IDE (hit Ctrl+Shft+M). When
- * you present a PICC (that is: a RFID Tag or Card) at reading distance of the MFRC522 Reader/PCD, the serial output
- * will show the type, and the NUID if a new card has been detected. Note: you may see "Timeout in communication" messages
- * when removing the PICC from reading distance too early.
- * 
- * @license Released into the public domain.
- * 
- * Typical pin layout used:
- * -----------------------------------------------------------------------------------------
- *             MFRC522      Arduino       Arduino   Arduino    Arduino          Arduino
- *             Reader/PCD   Uno/101       Mega      Nano v3    Leonardo/Micro   Pro Micro
- * Signal      Pin          Pin           Pin       Pin        Pin              Pin
- * -----------------------------------------------------------------------------------------
- * RST/Reset   RST          9             5         D9         RESET/ICSP-5     RST
- * SPI SS      SDA(SS)      10            53        D10        10               10
- * SPI MOSI    MOSI         11 / ICSP-4   51        D11        ICSP-4           16
- * SPI MISO    MISO         12 / ICSP-1   50        D12        ICSP-1           14
- * SPI SCK     SCK          13 / ICSP-3   52        D13        ICSP-3           15
- *
- * More pin layouts for other boards can be found here: https://github.com/miguelbalboa/rfid#pin-layout
- */
-
+#include <WiFi.h>
+#include <WebServer.h>
+#include <HTTPClient.h>
 #include <SPI.h>
 #include <MFRC522.h>
 
-#define SS_PIN 5
-#define RST_PIN 27
- 
-MFRC522 rfid(SS_PIN, RST_PIN); // Instance of the class
+#define RST_PIN   26
+#define SS_PIN    13
+#define GreenLed 4
+#define RedLed 16
 
-// Init array that will store new NUID 
-byte nuidPICC[4];
+MFRC522 rfid(SS_PIN, RST_PIN);
+WebServer server(80);
 
-void setup() { 
-  Serial.begin(9600);
-  SPI.begin(); // Init SPI bus
-  rfid.PCD_Init(); // Init MFRC522 
+const char* ssid = "Topnet_12P7";
+const char* password = "123456789ee";
+const char* apiGatewayUrl = "http://192.168.43.197:5200/neogest/api/pointage"; // Redirige bien vers l'ordinateur NeoGest
 
-  Serial.println(F("This code scan the MIFARE Classsic NUID."));
-}
- 
-void loop() {
+bool isAssignMode = false;
+String assignUserId = "";
 
-  // Reset the loop if no new card present on the sensor/reader. This saves the entire process when idle.
-  if ( ! rfid.PICC_IsNewCardPresent())
-    return;
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  
+  pinMode(RST_PIN, OUTPUT);
+  digitalWrite(RST_PIN, LOW);
+  delay(10);
+  digitalWrite(RST_PIN, HIGH);
+  delay(100);
 
-  // Verify if the NUID has been readed
-  if ( ! rfid.PICC_ReadCardSerial())
-    return;
-
-  Serial.print(F("PICC type: "));
-  MFRC522::PICC_Type piccType = rfid.PICC_GetType(rfid.uid.sak);
-  Serial.println(rfid.PICC_GetTypeName(piccType));
-
-  // Check is the PICC of Classic MIFARE type
-  if (piccType != MFRC522::PICC_TYPE_MIFARE_MINI &&  
-    piccType != MFRC522::PICC_TYPE_MIFARE_1K &&
-    piccType != MFRC522::PICC_TYPE_MIFARE_4K) {
-    Serial.println(F("Your tag is not of type MIFARE Classic."));
-    return;
+  pinMode(GreenLed, OUTPUT);
+  pinMode(RedLed, OUTPUT);
+  
+  SPI.begin(12, 27, 14, 13);  // SCK, MISO, MOSI, SS
+  rfid.PCD_Init();
+  
+  // Connection WiFi
+  Serial.print("Connexion au WiFi...");
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
   }
+  Serial.println("\nWiFi connecté! IP: ");
+  Serial.println(WiFi.localIP());
 
-  if (rfid.uid.uidByte[0] != nuidPICC[0] || 
-    rfid.uid.uidByte[1] != nuidPICC[1] || 
-    rfid.uid.uidByte[2] != nuidPICC[2] || 
-    rfid.uid.uidByte[3] != nuidPICC[3] ) {
-    Serial.println(F("A new card has been detected."));
-
-    // Store NUID into nuidPICC array
-    for (byte i = 0; i < 4; i++) {
-      nuidPICC[i] = rfid.uid.uidByte[i];
+  // Configuration routes Serveur Web
+  server.on("/mode/assign", HTTP_GET, handleAssignMode);
+  server.on("/mode/assign", HTTP_OPTIONS, handleAssignMode);
+  
+  // CORS Fallback pour tout trafic OPTIONS orphelins
+  server.onNotFound([]() {
+    if (server.method() == HTTP_OPTIONS) {
+      server.sendHeader("Access-Control-Allow-Origin", "*");
+      server.sendHeader("Access-Control-Allow-Methods", "*");
+      server.sendHeader("Access-Control-Allow-Headers", "*");
+      server.send(204);
+    } else {
+      server.send(404, "text/plain", "Not Found");
     }
-   
-    Serial.println(F("The NUID tag is:"));
-    Serial.print(F("In hex: "));
-    printHex(rfid.uid.uidByte, rfid.uid.size);
-    Serial.println();
-    Serial.print(F("In dec: "));
-    printDec(rfid.uid.uidByte, rfid.uid.size);
-    Serial.println();
-  }
-  else Serial.println(F("Card read previously."));
-
-  // Halt PICC
-  rfid.PICC_HaltA();
-
-  // Stop encryption on PCD
-  rfid.PCD_StopCrypto1();
+  });
+  
+  // server.enableCORS(true); // Désactivé car on gère les headers manuellement
+  server.begin();
+  
+  Serial.println("SGP Prêt - Mode Pointage");
+  digitalWrite(RedLed, HIGH);
 }
 
+void loop() {
+  server.handleClient();
+  
+  if (rfid.PICC_IsNewCardPresent() && rfid.PICC_ReadCardSerial()) {
+    String tag = "";
+    for (byte i = 0; i < rfid.uid.size; i++) {
+      if (rfid.uid.uidByte[i] < 0x10) tag += "0";
+      tag += String(rfid.uid.uidByte[i], HEX);
+      if (i < rfid.uid.size - 1) tag += ":";
+    }
+    tag.toUpperCase();
 
-/**
- * Helper routine to dump a byte array as hex values to Serial. 
- */
-void printHex(byte *buffer, byte bufferSize) {
-  for (byte i = 0; i < bufferSize; i++) {
-    Serial.print(buffer[i] < 0x10 ? " 0" : " ");
-    Serial.print(buffer[i], HEX);
+    digitalWrite(GreenLed, HIGH);
+    delay(200);
+    digitalWrite(GreenLed, LOW);
+    
+    Serial.println("\n--- Badge Detecté ---");
+    Serial.println("UID: " + tag);
+    
+    if (isAssignMode) {
+      sendAssignRequest(tag);
+      isAssignMode = false;
+      assignUserId = "";
+      Serial.println("Retour au Mode Pointage");
+    } else {
+      sendScanRequest(tag);
+    }
+    
+    rfid.PICC_HaltA();
+    rfid.PCD_StopCrypto1();
+    delay(1000);
   }
 }
 
-/**
- * Helper routine to dump a byte array as dec values to Serial.
- */
-void printDec(byte *buffer, byte bufferSize) {
-  for (byte i = 0; i < bufferSize; i++) {
-    Serial.print(' ');
-    Serial.print(buffer[i], DEC);
+void handleAssignMode() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  
+  if (server.method() == HTTP_OPTIONS) {
+    server.sendHeader("Access-Control-Allow-Methods", "*");
+    server.sendHeader("Access-Control-Allow-Headers", "*");
+    server.send(204);
+    return;
+  }
+
+  if (server.hasArg("userId")) {
+    assignUserId = server.arg("userId");
+    isAssignMode = true;
+    server.send(200, "text/plain", "Mode assignation activé pour userId: " + assignUserId);
+    Serial.println("\n---> Mode ASSIGNATION pour ID: " + assignUserId);
+  } else {
+    server.send(400, "text/plain", "Paramètre userId manquant");
+  }
+}
+
+void sendAssignRequest(String tag) {
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    String url = String(apiGatewayUrl) + "/assign";
+    http.begin(url);
+    http.addHeader("Content-Type", "application/json");
+    
+    String payload = "{\"userId\":\"" + assignUserId + "\", \"tag\":\"" + tag + "\"}";
+    int httpResponseCode = http.POST(payload);
+    
+    if (httpResponseCode > 0) {
+      Serial.println("Assignation OK! Code: " + String(httpResponseCode));
+    } else {
+      Serial.println("Erreur requête: " + String(http.errorToString(httpResponseCode).c_str()));
+    }
+    http.end();
+  }
+}
+
+void sendScanRequest(String tag) {
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    String url = String(apiGatewayUrl) + "/scan";
+    http.begin(url);
+    http.addHeader("Content-Type", "application/json");
+    
+    String payload = "{\"tag\":\"" + tag + "\"}";
+    int httpResponseCode = http.POST(payload);
+    
+    if (httpResponseCode > 0) {
+      String response = http.getString();
+      Serial.println("Réponse POINTAGE: " + response);
+      // On fait clignoter la LED verte pour succès
+      digitalWrite(GreenLed, HIGH);
+      delay(500);
+      digitalWrite(GreenLed, LOW);
+    } else {
+      Serial.println("Erreur requête: " + String(http.errorToString(httpResponseCode).c_str()));
+      digitalWrite(RedLed, HIGH);
+      delay(500);
+      digitalWrite(RedLed, LOW);
+    }
+    http.end();
   }
 }

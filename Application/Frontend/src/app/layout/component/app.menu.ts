@@ -27,7 +27,7 @@ export class AppMenu implements OnInit {
             {
                 label: 'Home',
                 items: [
-                    { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/'] },
+                    { label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/dashboard'] },
                     { label: 'My Profile', icon: 'pi pi-fw pi-user', routerLink: ['/myprofile'] }
                 ]
             },

@@ -101,6 +101,12 @@ builder.Services.ConfigureMongoDbIdentity<UserEntity, RoleEntity, Guid>(mongoIde
     .AddSignInManager<SignInManager<UserEntity>>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddSingleton<MongoDB.Driver.IMongoDatabase>(sp =>
+{
+    var client = new MongoDB.Driver.MongoClient(mongoDbSettings["ConnectionString"] ?? "mongodb://localhost:27017");
+    return client.GetDatabase(mongoDbSettings["DatabaseName"] ?? "NeoGestDb");
+});
+
 // ── 4. AUTHENTIFICATION JWT BEARER ──────────────────────────────
 // Configuration du middleware d'authentification JWT
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");

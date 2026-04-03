@@ -150,8 +150,8 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
                     </div>
                     <div class="info-row">
                         <span class="info-label">RFID Tag</span>
-                        <p-chip *ngIf="profile?.rfid_Tag" [label]="profile?.rfid_Tag" icon="pi pi-wifi"></p-chip>
-                        <span *ngIf="!profile?.rfid_Tag" class="info-value">—</span>
+                        <p-chip *ngIf="profile?.rfidTag" [label]="profile?.rfidTag" icon="pi pi-credit-card"></p-chip>
+                        <span *ngIf="!profile?.rfidTag" class="info-value text-surface-400 italic">No badge assigned</span>
                     </div>
                     <div class="info-row">
                         <span class="info-label">Attendance</span>
@@ -262,7 +262,7 @@ export class UserProfile implements OnInit {
     private fb             = inject(FormBuilder);
     private messageService = inject(MessageService);
 
-    private readonly API_URL = 'http://localhost:5219/neogest/api/user';
+    private readonly API_URL = 'http://localhost:5200/neogest/api/user';
 
     get avatarLabel(): string {
         if (!this.profile) return '?';

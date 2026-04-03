@@ -28,19 +28,22 @@ namespace NeoGest.User.UserOrchestration.Repository
         private readonly ITokenService _tokenService;
         private readonly ISessionService _sessionService;
         private readonly IConfiguration _configuration;
+        private readonly IMongoCollection<AttendanceLog> _attendanceLogs;
 
         public UserOrchestrationRepository(
             UserManager<UserEntity> userManager,
             SignInManager<UserEntity> signInManager,
             ITokenService tokenService,
             ISessionService sessionService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IMongoDatabase mongoDatabase)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _tokenService = tokenService;
             _sessionService = sessionService;
             _configuration = configuration;
+            _attendanceLogs = mongoDatabase.GetCollection<AttendanceLog>("AttendanceLogs");
         }
 
         // ╔══════════════════════════════════════════════════════╗
@@ -190,6 +193,8 @@ namespace NeoGest.User.UserOrchestration.Repository
             var user = await _userManager.FindByEmailAsync(loginRequest.Email);
             if (user == null || !user.CanLogin) return null;
 
+            if (!user.IsClockedIn) throw new Exception("Pointage requis. Vous devez pointer via le SGP pour vous authentifier.");
+
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginRequest.Password, false);
             if (!result.Succeeded) return null;
 
@@ -280,6 +285,73 @@ namespace NeoGest.User.UserOrchestration.Repository
             return result.Succeeded
                 ? new ApiResponseObject(null, $"Statut du rôle '{roleName}' mis à jour.", true)
                 : new ApiResponseObject(null, "Erreur mise à jour rôle.", false);
+        }
+
+        // ╔══════════════════════════════════════════════════════╗
+        //  4. SGP POINTAGE & ATTENDANCE
+        // ╚══════════════════════════════════════════════════════╝
+
+        public async Task<MessageResponseDto> ProcessRfidScanAsync(string rfidTag)
+        {
+            var user = _userManager.Users.FirstOrDefault(u => u.RFID_Tag == rfidTag);
+            if (user == null) 
+                return new MessageResponseDto("Badge Inconnu", false);
+
+            if (!user.IsClockedIn)
+            {
+                // Entrée
+                user.IsClockedIn = true;
+                await _userManager.UpdateAsync(user);
+
+                var log = new AttendanceLog { UserId = user.Id.ToString(), EntryTime = DateTime.UtcNow };
+                await _attendanceLogs.InsertOneAsync(log);
+
+                return new MessageResponseDto($"Bienvenue {user.FirstName}", true);
+            }
+            else
+            {
+                // Sortie
+                user.IsClockedIn = false;
+                await _userManager.UpdateAsync(user);
+
+                var openLog = await _attendanceLogs.Find(x => x.UserId == user.Id.ToString() && x.ExitTime == null)
+                                                   .SortByDescending(x => x.EntryTime)
+                                                   .FirstOrDefaultAsync();
+                
+                if (openLog != null)
+                {
+                    openLog.ExitTime = DateTime.UtcNow;
+                    await _attendanceLogs.ReplaceOneAsync(x => x.Id == openLog.Id, openLog);
+                }
+
+                return new MessageResponseDto($"A tres bientot {user.FirstName}", true);
+            }
+        }
+
+        public async Task<ApiResponseObject> AssignRfidTagAsync(Guid userId, string rfidTag)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null) return new ApiResponseObject(null, "Utilisateur introuvable.", false);
+
+            // Vérifier si le badge est déjà assigné
+            var existingUser = _userManager.Users.FirstOrDefault(u => u.RFID_Tag == rfidTag);
+            if (existingUser != null)
+                return new ApiResponseObject(null, "Ce badge est déjà assigné à " + existingUser.FirstName, false);
+
+            user.RFID_Tag = rfidTag;
+            var result = await _userManager.UpdateAsync(user);
+
+            return result.Succeeded 
+                ? new ApiResponseObject(user.ToUserViewDto(), "Badge RFID assigné avec succès.", true)
+                : new ApiResponseObject(null, "Erreur lors de l'assignation.", false);
+        }
+
+        public async Task<IEnumerable<AttendanceLog>> GetUserAttendanceAsync(Guid userId)
+        {
+            var logs = await _attendanceLogs.Find(x => x.UserId == userId.ToString())
+                                            .SortByDescending(x => x.EntryTime)
+                                            .ToListAsync();
+            return logs;
         }
 
         private static string BuildFrenchErrorMessages(IEnumerable<IdentityError> errors)

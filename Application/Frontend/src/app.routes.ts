@@ -14,12 +14,13 @@ import { authGuard } from './app/guard/auth.guard';
 import { roleGuard } from './app/guard/role.guard';
 
 export const appRoutes: Routes = [
+    { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
     {
         path: '',
         component: AppLayout,
         canActivate: [authGuard],
         children: [
-            { path: '', component: Dashboard },
+            { path: 'dashboard', component: Dashboard },
             {
                 path: 'usermanag',
                 component: UserManag,

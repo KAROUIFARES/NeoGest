@@ -19,7 +19,8 @@ namespace NeoGest.UserOrchestration.Helpers
                 Role:        user.Role ?? "Employee",
                 RoleId:      user.RoleId,
                 UserName:    user.UserName ?? "",
-                ThemeMode:   user.ThemeMode ?? "light"
+                ThemeMode:   user.ThemeMode ?? "light",
+                RfidTag:     user.RFID_Tag ?? ""
             );
         }
     }

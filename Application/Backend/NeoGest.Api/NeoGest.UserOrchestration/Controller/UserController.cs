@@ -102,12 +102,19 @@ namespace NeoGest.UserOrchestration.Controller
         public async Task<IActionResult> LoginAsync([FromBody] UserLoginRequest request)
         {
             var deviceInfo = $"IP:{HttpContext.Connection.RemoteIpAddress} | UA:{Request.Headers["User-Agent"]}";
-            var authResponse = await _repository.LoginAsync(request, deviceInfo);
-            
-            if (authResponse == null)
-                return Unauthorized(new { Message = "Identifiants invalides ou compte désactivé.", Status = false });
+            try 
+            {
+                var authResponse = await _repository.LoginAsync(request, deviceInfo);
+                
+                if (authResponse == null)
+                    return Unauthorized(new { Message = "Identifiants invalides ou compte désactivé.", Status = false });
 
-            return Ok(authResponse);
+                return Ok(authResponse);
+            }
+            catch (Exception ex) when (ex.Message.Contains("Pointage"))
+            {
+                return Unauthorized(new { Message = ex.Message, Status = false });
+            }
         }
 
         [HttpPost("logout")]

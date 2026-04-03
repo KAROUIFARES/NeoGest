@@ -94,7 +94,7 @@ export class RoleManag implements OnInit {
 
     private http = inject(HttpClient);
     private messageService = inject(MessageService);
-    private readonly API_URL = 'http://localhost:5219/neogest/api/user/roles';
+    private readonly API_URL = 'http://localhost:5200/neogest/api/user/roles';
 
     ngOnInit() {
         this.loadRoles();

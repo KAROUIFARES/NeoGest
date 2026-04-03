@@ -124,6 +124,14 @@ interface RoleOption { label: string; value: string; }
                     <td>
                         <div class="flex gap-1">
                             <p-button
+                                icon="pi pi-history"
+                                [rounded]="true" [text]="true"
+                                severity="success"
+                                (click)="openHistoryDialog(user)"
+                                pTooltip="Historique de pointage"
+                                tooltipPosition="bottom">
+                            </p-button>
+                            <p-button
                                 icon="pi pi-pencil"
                                 [rounded]="true" [text]="true"
                                 severity="info"
@@ -157,7 +165,7 @@ interface RoleOption { label: string; value: string; }
             </ng-template>
         </p-table>
 
-        <!-- ═══════════════ DIALOG : AJOUTER UN EMPLOYÉ ═══════════════════ -->
+        <!-- ═══════════════ DIALOG : ADD EMPLOYEE ═══════════════════ -->
         <p-dialog
             [(visible)]="showAddDialog"
             header="New Employee"
@@ -409,15 +417,14 @@ interface RoleOption { label: string; value: string; }
             </ng-template>
         </p-dialog>
 
-        <!-- ═══════════════ DIALOG : ASSIGNER UN BADGE RFID ════════════ -->
+        <!-- ═══════════════ DIALOG : RFID BADGE ASSIGNMENT ════════════ -->
         <p-dialog
             [(visible)]="showRfidDialog"
-            [header]="'Badge RFID — ' + (selectedRfidUser?.firstName || '') + ' ' + (selectedRfidUser?.lastName || '')"
+            [header]="'RFID Badge — ' + (selectedRfidUser?.firstName || '') + ' ' + (selectedRfidUser?.lastName || '')"
             [modal]="true"
             [style]="{width: '440px'}"
             [draggable]="false"
-            [resizable]="false"
-            (onHide)="rfidInput = ''">
+            [resizable]="false">
 
             <div class="flex flex-col gap-5 pt-2">
                 <!-- Current badge -->
@@ -430,32 +437,63 @@ interface RoleOption { label: string; value: string; }
                     </div>
                 </div>
 
-                <!-- Info -->
-                <p class="text-surface-600 text-sm m-0">
-                    Enter the physical RFID badge ID to assign to this employee.
-                    ESP32 reader integration will be available soon.
-                </p>
+                <!-- If already has a badge, show Replace button -->
+                <ng-container *ngIf="selectedRfidUser?.rfidTag && !rfidAssignStarted">
+                    <p class="text-surface-600 text-sm m-0">
+                        This employee already has a badge. Click <strong>Replace Badge</strong> to assign a new one.
+                    </p>
+                    <p-button label="Replace Badge" icon="pi pi-refresh"
+                        severity="warn" styleClass="w-full"
+                        (onClick)="startRfidAssign()">
+                    </p-button>
+                </ng-container>
 
-                <!-- Input field -->
-                <div class="flex flex-col gap-1">
-                    <label class="font-medium text-sm">Badge ID <span class="text-red-500">*</span></label>
-                    <input pInputText
-                           [(ngModel)]="rfidInput"
-                           placeholder="e.g. RFID-0042 or scanned UID"
-                           autofocus />
-                    <small class="text-surface-400 text-xs">Scan the card or enter the UID manually.</small>
-                </div>
+                <!-- No badge or assign started -->
+                <ng-container *ngIf="!selectedRfidUser?.rfidTag || rfidAssignStarted">
+                    <div class="flex items-center gap-2 p-3 rounded-lg bg-blue-50 border border-blue-200">
+                        <i class="pi pi-spin pi-spinner text-blue-500"></i>
+                        <p class="text-blue-700 text-sm m-0">Waiting for badge scan on the SGP reader...</p>
+                    </div>
+                </ng-container>
             </div>
 
             <ng-template pTemplate="footer">
-                <p-button label="Cancel" icon="pi pi-times" [text]="true"
-                    (click)="showRfidDialog = false" [disabled]="saving">
+                <p-button label="Close" icon="pi pi-times" [text]="true"
+                    (click)="showRfidDialog = false; rfidAssignStarted = false; loadUsers()" [disabled]="saving">
                 </p-button>
-                <p-button label="Assign Badge" icon="pi pi-check"
-                    severity="success"
-                    (click)="submitRfidAssign()"
-                    [loading]="saving"
-                    [disabled]="!rfidInput.trim() || saving">
+            </ng-template>
+        </p-dialog>
+
+        <!-- ═══════════════ DIALOG : ATTENDANCE HISTORY ══════════════ -->
+        <p-dialog
+            [(visible)]="showHistoryDialog"
+            [header]="'Attendance History — ' + (selectedUser?.firstName || '') + ' ' + (selectedUser?.lastName || '')"
+            [modal]="true"
+            [style]="{width: '600px'}"
+            [draggable]="false"
+            [resizable]="false">
+
+            <p-table [value]="attendanceHistory" [paginator]="true" [rows]="5" responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-log>
+                    <tr>
+                        <td>{{ log.entryTime | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                        <td>{{ log.exitTime ? (log.exitTime | date:'dd/MM/yyyy HH:mm:ss') : 'In progress...' }}</td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                    <tr><td colspan="2" class="text-center">No attendance records found.</td></tr>
+                </ng-template>
+            </p-table>
+
+            <ng-template pTemplate="footer">
+                <p-button label="Close" icon="pi pi-times" [text]="true"
+                    (click)="showHistoryDialog = false">
                 </p-button>
             </ng-template>
         </p-dialog>
@@ -473,9 +511,10 @@ export class UserManag implements OnInit {
     showEditDialog = false;
     showPasswordDialog = false;
     showRfidDialog = false;
+    showHistoryDialog = false;
     selectedUser: any = null;
     selectedRfidUser: any = null;
-    rfidInput: string = '';
+    attendanceHistory: any[] = [];
 
     roleOptions: RoleOption[] = [];
 
@@ -489,13 +528,46 @@ export class UserManag implements OnInit {
     private fb = inject(FormBuilder);
     private messageService = inject(MessageService);
 
-    private readonly API_URL = 'http://localhost:5219/neogest/api/user';
+    private readonly API_URL = 'http://localhost:5200/neogest/api/user';
+    private readonly POINTAGE_URL = 'http://localhost:5200/neogest/api/pointage';
+    private readonly SGP_URL = 'http://192.168.43.141'; // IP du SGP (ESP32)
+
+    intervalId: any;
 
     // ─── Lifecycle ────────────────────────────────────────────────────────────
     ngOnInit(): void {
         this.buildForms();
         this.loadUsers();
         this.loadRoles();
+        this.startSilentPolling();
+    }
+
+    ngOnDestroy(): void {
+        if (this.intervalId) clearInterval(this.intervalId);
+    }
+
+    startSilentPolling(): void {
+        this.intervalId = setInterval(() => {
+            if (this.loading) return; // Ne pas rafraichir si l'édition est ouverte
+            
+            this.http.get<any>(`${this.API_URL}/users`).subscribe({
+                next: (data) => {
+                    if (this.users && this.users.length === data.length) {
+                        data.forEach((newData: any) => {
+                            const existingUser = this.users.find((u: any) => u.id === newData.id);
+                            if (existingUser) {
+                                // Update realtime statuses without rebuilding the DOM array
+                                existingUser.isClockedIn = newData.isClockedIn;
+                                existingUser.rfidTag = newData.rfidTag;
+                                existingUser.isActive = newData.isActive;
+                            }
+                        });
+                    } else {
+                        this.users = data;
+                    }
+                }
+            });
+        }, 1500); // Polling toutes les 1.5 Secondes
     }
 
     // ─── Load roles ───────────────────────────────────────────────────────────
@@ -666,29 +738,76 @@ export class UserManag implements OnInit {
         });
     }
 
+    // ─── HISTORIQUE dialog ───────────────────────────────────────────────────
+    openHistoryDialog(user: any): void {
+        this.selectedUser = user;
+        this.http.get<any[]>(`${this.POINTAGE_URL}/history/${user.id}`).subscribe({
+            next: (data) => {
+                this.attendanceHistory = data || [];
+                this.showHistoryDialog = true;
+            },
+            error: () => this.toast('error', 'Error', 'Could not load attendance history.')
+        });
+    }
+
+    pollingInterval: any;
+    rfidAssignStarted = false;
+
     // ─── RFID ASSIGN dialog ──────────────────────────────────────────────────
     openRfidDialog(user: any): void {
         this.selectedRfidUser = user;
-        this.rfidInput = user.rfidTag ?? '';
-        this.showRfidDialog = true;
+        this.rfidAssignStarted = false;
+
+        if (user.rfidTag) {
+            // L'employé a déjà une carte → afficher le dialogue sans déclencher le SGP
+            this.showRfidDialog = true;
+        } else {
+            // Pas de carte → déclencher directement le mode assignation
+            this.startRfidAssign();
+        }
     }
 
-    submitRfidAssign(): void {
-        if (!this.rfidInput.trim()) return;
-        this.saving = true;
-        this.http.patch<any>(`${this.API_URL}/${this.selectedRfidUser.id}/rfid`, { rfid_Tag: this.rfidInput.trim() }).subscribe({
-            next: (res) => {
-                this.toast('success', 'Badge Assigned', res.message ?? 'RFID tag updated.');
-                this.selectedRfidUser.rfidTag = this.rfidInput.trim();
-                this.showRfidDialog = false;
-                this.rfidInput = '';
-            },
-            error: (err) => {
-                const msg = err.error?.message ?? 'Could not assign RFID badge.';
-                this.toast('error', 'Error', msg);
-            },
-            complete: () => { this.saving = false; }
-        });
+    startRfidAssign(): void {
+        const user = this.selectedRfidUser;
+        if (!user) return;
+
+        const initialTag = user.rfidTag || null;
+
+        this.http.get(`${this.SGP_URL}/mode/assign?userId=${user.id}`, { responseType: 'text' })
+            .subscribe({
+                next: () => {
+                    this.rfidAssignStarted = true;
+                    this.showRfidDialog = true;
+                    this.toast('info', 'Assignment Mode', 'SGP is ready. Please scan the new badge.');
+
+                    // Poll backend pour vérifier le changement d'assignation
+                    if (this.pollingInterval) clearInterval(this.pollingInterval);
+                    this.pollingInterval = setInterval(() => {
+                        if (!this.showRfidDialog) {
+                            clearInterval(this.pollingInterval);
+                            return;
+                        }
+                        this.http.get<any>(`${this.API_URL}/${user.id}`).subscribe({
+                            next: (res) => {
+                                const u = res.data ?? res;
+                                // Succès : le tag a changé (ou a été assigné pour la première fois)
+                                const tagChanged = (!initialTag && u.rfidTag) || (initialTag && u.rfidTag && u.rfidTag !== initialTag);
+                                if (tagChanged) {
+                                    clearInterval(this.pollingInterval);
+                                    this.rfidAssignStarted = false;
+                                    this.showRfidDialog = false;
+                                    this.toast('success', 'Badge Assigned', `Badge ${u.rfidTag} successfully assigned!`);
+                                    this.loadUsers();
+                                }
+                            }
+                        });
+                    }, 2000);
+                },
+                error: () => {
+                    this.toast('error', 'SGP Error', 'Could not communicate with the SGP reader.');
+                    this.showRfidDialog = true;
+                }
+            });
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
