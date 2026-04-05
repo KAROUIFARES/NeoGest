@@ -5,6 +5,7 @@ NeoGest is a modular warehouse management solution built with a microservices ar
 ## 🏗 Architecture
 
 - **Backend**: ASP.NET Core 8.0, MongoDB, Redis, JWT, RabbitMQ (MassTransit).
+- **Services**: User Orchestration, Product Service, Order Service (under HubService).
 - **Frontend**: Angular 18+, PrimeNG v18, Tailwind CSS.
 
 ## 🚀 Key Features
@@ -27,6 +28,11 @@ NeoGest is a modular warehouse management solution built with a microservices ar
 - **Full CRUD Ops**: Detailed product tracking including manufacturing, entry, and expiry dates.
 - **Agent Attendance**: Real-time monitoring of Hub Agent presence and clock-in status for Hub Managers.
 
+### 🧾 Order Management (HubManager Only)
+- **Order Lifecycle**: Dedicated service to manage orders (Creation, Modification, Cancellation).
+- **Async Synchronization**: Every order creation or cancellation automatically updates product quantities in the Product Service via asynchronous messaging.
+- **Product Sync**: Products created in the Product Service are automatically synchronized to the Order Service's local cache.
+
 ### 📊 Role-Specific Dashboards
 - **Tailored Views**: Custom dashboard experiences for each role (e.g., Attendance for agents, Inventory for managers, System control for admins).
 - **Quick Actions**: Integrated navigation tiles for the most common tasks based on the user's role.
@@ -42,8 +48,11 @@ NeoGest is a modular warehouse management solution built with a microservices ar
    - Navigate to `Backend/NeoGest.Api/NeoGest.UserOrchestration`.
    - Run `dotnet run` (Accessible on port `5219`).
 2. **Product Service**:
-   - Navigate to `Backend/NeoGest.Api/NeoGest.ProductService`.
+   - Navigate to `Backend/NeoGest.Api/NeoGest.HubService/NeoGest.ProductService`.
    - Run `dotnet run` (Accessible on port `5000`).
+3. **Order Service**:
+   - Navigate to `Backend/NeoGest.Api/NeoGest.HubService/NeoGest.OrderService`.
+   - Run `dotnet run` (Accessible on port `5001`).
 
 ### Frontend Application
 1. Navigate to the `Frontend` directory.

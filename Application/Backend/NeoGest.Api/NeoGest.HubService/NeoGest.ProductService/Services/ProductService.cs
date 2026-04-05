@@ -1,4 +1,6 @@
 using NeoGest.Common;
+using NeoGest.Common.Contracts;
+using MassTransit;
 using NeoGest.ProductService.Dtos.Request;
 using NeoGest.ProductService.Dtos.Response;
 using NeoGest.ProductService.Entities;
@@ -8,10 +10,12 @@ namespace NeoGest.ProductService.Services
     public class ProductService : IProductService
     {
         private readonly IRepository<ProductEntity> _repository;
+        private readonly IPublishEndpoint _publishEndpoint;
 
-        public ProductService(IRepository<ProductEntity> repository)
+        public ProductService(IRepository<ProductEntity> repository, IPublishEndpoint publishEndpoint)
         {
             _repository = repository;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<IReadOnlyCollection<ProductResponseDto>> GetAllAsync()
@@ -42,6 +46,10 @@ namespace NeoGest.ProductService.Services
             };
 
             await _repository.CreateAsync(product);
+
+            // Publish Event
+            await _publishEndpoint.Publish(new ProductCreated(product.Id, product.Name, product.Description, product.Price, product.Quantity));
+
             return MapToResponseDto(product);
         }
 
@@ -63,11 +71,17 @@ namespace NeoGest.ProductService.Services
             existingProduct.WarehouseAddress = productDto.WarehouseAddress;
 
             await _repository.UpdateAsync(existingProduct);
+
+            // Publish Event
+            await _publishEndpoint.Publish(new ProductUpdated(existingProduct.Id, existingProduct.Name, existingProduct.Description, existingProduct.Price, existingProduct.Quantity));
         }
 
         public async Task DeleteAsync(Guid id)
         {
             await _repository.RemoveAsync(id);
+
+            // Publish Event
+            await _publishEndpoint.Publish(new ProductDeleted(id));
         }
 
         private static ProductResponseDto MapToResponseDto(ProductEntity product)

@@ -4,8 +4,9 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using NeoGest.Common.MongoDB;
 using NeoGest.Common.Settings;
-using NeoGest.ProductService.Entities;
-using NeoGest.ProductService.Services;
+using NeoGest.Common.MassTransit;
+using NeoGest.OrderService.Entities;
+using NeoGest.OrderService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,18 +15,22 @@ var serviceSettings = builder.Configuration.GetSection(nameof(ServiceSettings)).
 
 // ── 2. MONGODB ───────────────────────────────────────────────────
 builder.Services.AddMongo(builder.Configuration)
-                .AddMongoRepository<ProductEntity>("products");
+                .AddMongoRepository<Order>("orders")
+                .AddMongoRepository<ProductCache>("products_cache");
 
 // ── 3. SERVICES APPLICATIFS ──────────────────────────────────────
-builder.Services.AddScoped<IProductService, NeoGest.ProductService.Services.ProductService>();
+builder.Services.AddScoped<IOrderService, NeoGest.OrderService.Services.OrderService>();
 
-// ── 4. CONTRÔLEURS ───────────────────────────────────────────────
+// ── 4. MASSTRANSIT ───────────────────────────────────────────────
+builder.Services.AddMassTransitWithRabbitMq();
+
+// ── 5. CONTRÔLEURS ───────────────────────────────────────────────
 builder.Services.AddControllers(options =>
 {
     options.SuppressAsyncSuffixInActionNames = false;
 });
 
-// ── 5. AUTHENTIFICATION JWT BEARER ──────────────────────────────
+// ── 6. AUTHENTIFICATION JWT BEARER ──────────────────────────────
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JwtSettings:SecretKey manquant.");
 
@@ -51,18 +56,18 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// ── 6. AUTORISATION ──────────────────────────────────────────────
+// ── 7. AUTORISATION ──────────────────────────────────────────────
 builder.Services.AddAuthorization();
 
-// ── 7. SWAGGER / OPENAPI ─────────────────────────────────────────
+// ── 8. SWAGGER / OPENAPI ─────────────────────────────────────────
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "NeoGest — Product Service API",
+        Title = "NeoGest — Order Service API",
         Version = "v1",
-        Description = "Microservice de gestion des produits de l'entrepôt."
+        Description = "Microservice de gestion des commandes."
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -91,7 +96,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// ── 8. CORS ──────────────────────────────────────────────────────
+// ── 9. CORS ──────────────────────────────────────────────────────
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -103,8 +108,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Forcer l'écoute sur le port 5000
-app.Urls.Add("http://localhost:5000");
+// Forcer l'écoute sur le port 5001 (Product is on 5000)
+app.Urls.Add("http://localhost:5001");
 
 // ================================================================
 //  PIPELINE HTTP
@@ -131,20 +136,5 @@ app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-
-// ── Exécution du Seeder de Produits ──────────────────────────
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        await NeoGest.ProductService.Extensions.DataSeeder.SeedProductsAsync(services);
-    }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Une erreur est survenue lors de l'initialisation des produits.");
-    }
-}
 
 app.Run();

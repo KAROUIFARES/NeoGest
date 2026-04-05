@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\NeoGest.Common\NeoGest.Common.csproj" />
+    <ProjectReference Include="..\..\..\NeoGest.Common\NeoGest.Common.csproj" />
   </ItemGroup>
 
 </Project>
