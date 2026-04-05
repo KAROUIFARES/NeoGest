@@ -8,10 +8,12 @@ namespace NeoGest.ProductService.Consumers
     public class OrderCreatedConsumer : IConsumer<OrderCreated>
     {
         private readonly IRepository<ProductEntity> _repository;
+        private readonly IPublishEndpoint _publishEndpoint;
 
-        public OrderCreatedConsumer(IRepository<ProductEntity> repository)
+        public OrderCreatedConsumer(IRepository<ProductEntity> repository, IPublishEndpoint publishEndpoint)
         {
             _repository = repository;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task Consume(ConsumeContext<OrderCreated> context)
@@ -25,6 +27,14 @@ namespace NeoGest.ProductService.Consumers
                 {
                     product.Quantity -= item.Quantity;
                     await _repository.UpdateAsync(product);
+
+                    // Notify Other Services (OrderService Cache)
+                    await _publishEndpoint.Publish(new ProductUpdated(
+                        product.Id, 
+                        product.Name, 
+                        product.Description, 
+                        product.Price, 
+                        product.Quantity));
                 }
             }
         }

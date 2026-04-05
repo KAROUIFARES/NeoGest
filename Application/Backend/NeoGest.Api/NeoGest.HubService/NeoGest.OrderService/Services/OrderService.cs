@@ -35,6 +35,18 @@ namespace NeoGest.OrderService.Services
             return order == null ? null : MapToResponseDto(order);
         }
 
+        public async Task<IReadOnlyCollection<ProductResponseDto>> GetCachedProductsAsync()
+        {
+            var products = await _productRepository.GetAllAsync();
+            return products.Select(p => new ProductResponseDto(
+                p.Id,
+                p.Name,
+                p.Description,
+                p.Price,
+                p.AvailableQuantity
+            )).ToList();
+        }
+
         public async Task<OrderResponseDto> CreateOrderAsync(OrderRequestDto orderDto)
         {
             var order = new Order
@@ -116,6 +128,17 @@ namespace NeoGest.OrderService.Services
             // Notify ProductService to restore stock
             var eventItems = order.Items.Select(i => new OrderItemContract(i.ProductId, i.Quantity)).ToList();
             await _publishEndpoint.Publish(new OrderCancelled(eventItems));
+        }
+
+        public async Task ConfirmOrderAsync(Guid id)
+        {
+            var order = await _orderRepository.GetAsync(id);
+            if (order == null) throw new KeyNotFoundException($"Order {id} not found.");
+
+            if (order.Status == OrderStatus.Cancelled || order.Status == OrderStatus.Confirmed) return;
+
+            order.Status = OrderStatus.Confirmed;
+            await _orderRepository.UpdateAsync(order);
         }
 
         private static OrderResponseDto MapToResponseDto(Order order)

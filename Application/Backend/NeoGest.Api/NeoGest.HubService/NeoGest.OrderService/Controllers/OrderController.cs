@@ -74,5 +74,19 @@ namespace NeoGest.OrderService.Controllers
                 return NotFound();
             }
         }
+
+        [HttpPost("{id}/confirm")]
+        public async Task<ActionResult> Confirm(Guid id)
+        {
+            try
+            {
+                await _orderService.ConfirmOrderAsync(id);
+                return NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+        }
     }
 }

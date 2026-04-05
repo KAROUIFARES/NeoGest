@@ -127,4 +127,10 @@ export class AuthService {
         const user = localStorage.getItem(this.USER_KEY);
         return user ? JSON.parse(user).firstName : null;
     }
+
+    hasRole(expectedRoles: string[]): boolean {
+        const role = this.getRole();
+        if (!role) return false;
+        return expectedRoles.includes(role);
+    }
 }

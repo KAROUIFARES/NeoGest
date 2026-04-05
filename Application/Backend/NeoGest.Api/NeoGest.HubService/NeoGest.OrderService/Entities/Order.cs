@@ -32,6 +32,7 @@ namespace NeoGest.OrderService.Entities
     {
         Created,
         Modified,
+        Confirmed,
         Cancelled
     }
 }

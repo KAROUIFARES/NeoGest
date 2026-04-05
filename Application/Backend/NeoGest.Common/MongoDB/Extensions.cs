@@ -15,8 +15,9 @@ namespace NeoGest.Common.MongoDB
     {
         public static IServiceCollection AddMongo(this IServiceCollection services, IConfiguration configuration)
         {
-            BsonSerializer.RegisterSerializer(new GuidSerializer(BsonType.String));
-            BsonSerializer.RegisterSerializer(new DateTimeOffsetSerializer(BsonType.String));
+            try { BsonSerializer.RegisterSerializer(new GuidSerializer(BsonType.String)); } catch (BsonSerializationException) { }
+            try { BsonSerializer.RegisterSerializer(new DateTimeOffsetSerializer(BsonType.String)); } catch (BsonSerializationException) { }
+
             services.AddSingleton(serviceProvider =>
             {
                 var configuration = serviceProvider.GetService<IConfiguration>();

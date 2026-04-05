@@ -1,65 +1,50 @@
-# NeoGest - Warehouse Management System
+# NeoGest - Application Ecosystem
 
-NeoGest is a modular warehouse management solution built with a microservices architecture for the backend and a modern Angular (PrimeNG) frontend.
+This directory contains the central application suite, including the Angular frontend and the .NET 8 microservices backend.
 
-## 🏗 Architecture
+## 🏗 Architecture & Design
 
-- **Backend**: ASP.NET Core 8.0, MongoDB, Redis, JWT, RabbitMQ (MassTransit).
-- **Services**: User Orchestration, Product Service, Order Service (under HubService).
-- **Frontend**: Angular 18+, PrimeNG v18, Tailwind CSS.
+### 🌐 API Gateway (Ocelot)
+- **Port**: `5200`
+- **Role**: Central entry point for the frontend. Handles route aggregation, authentication validation, and forwarding to specific microservices.
 
-## 🚀 Key Features
+### 👤 User Orchestration Service
+- **Port**: `5219`
+- **Database**: MongoDB (`neogest_db`)
+- **Key Features**: JWT authentication, Role-Based Access Control (RBAC), and real-time attendance logging from RFID scans.
 
-### 🔐 Authentication & Authorization
-- **JWT-Based Security**: Secure login and session handling.
-- **Session Management**: Refresh tokens and session stores powered by Redis.
-- **RBAC**: Role-Based Access Control featuring roles like **Admin**, **HubManager**, **ManagerEntrepot**, and **HubAgent**.
-- **English Localized**: All user interfaces are fully translated into English.
+### 📦 Product Service
+- **Port**: `5000`
+- **Database**: MongoDB (`product_db`)
+- **Role**: Master of truth for inventory. Manages basic product data and coordinates with other services via RabbitMQ (MassTransit).
 
-### 👥 System Administration (Admin Only)
-- **User Lifecycle**: Complete dashboard to manage employees (Creation, Modification, Activation/Deactivation).
-- **Role Management**: Dedicated interface to manage system roles and permissions.
-- **Independent RFID Workflow**: Decoupled RFID tag assignment allows creating users without an immediate physical badge. Badges are assigned via a dedicated post-creation scan action.
-- **Force Password Reset**: Administrative control to reset user credentials.
+### 🧾 Order Service
+- **Port**: `5001`
+- **Database**: MongoDB (`order_db`)
+- **Role**: Handles the order lifecycle. Features a high-performance local **Product Cache** synchronized asynchronously with the `ProductService`.
 
-### 📦 Warehouse & Product Management
-- **Smart Stock Filtering**: Toggle between "In Stock" and "Out of Stock" items for efficient inventory review.
-- **Physical Tracking**: Assign warehouse addresses to products and trigger physical LED signals for rapid item location.
-- **Full CRUD Ops**: Detailed product tracking including manufacturing, entry, and expiry dates.
-- **Agent Attendance**: Real-time monitoring of Hub Agent presence and clock-in status for Hub Managers.
+### 🧩 Common Library
+- Shared contracts, MongoDB extensions, and MassTransit configuration used across all backend services.
 
-### 🧾 Order Management (HubManager Only)
-- **Order Lifecycle**: Dedicated service to manage orders (Creation, Modification, Cancellation).
-- **Async Synchronization**: Every order creation or cancellation automatically updates product quantities in the Product Service via asynchronous messaging.
-- **Product Sync**: Products created in the Product Service are automatically synchronized to the Order Service's local cache.
+## 🎨 Professional User Interface
+The UI is a modular SPA built with **Angular 18+** and **PrimeNG 20**:
+*   **User Admin**: Dashboard to manage employee life-cycles and RFID badge linking.
+*   **Inventory Table**: Dynamic product list with stock filters and LED location triggers.
+*   **Order Sections**: Integrated tabbed workflow to manage orders across their states (**En cours**, **Confirmer**, **Annuler**).
 
-### 📊 Role-Specific Dashboards
-- **Tailored Views**: Custom dashboard experiences for each role (e.g., Attendance for agents, Inventory for managers, System control for admins).
-- **Quick Actions**: Integrated navigation tiles for the most common tasks based on the user's role.
+## 🚀 Rapid Development Setup
 
-## 🛠 Installation & Setup
+1. **Infrastructure**: Ensure MongoDB, Redis (LTS), and RabbitMQ are reachable.
+2. **Launch Script**:
+   ```powershell
+   .\run_neogest.ps1
+   ```
+3. **Manual Frontend Setup**:
+   ```bash
+   cd Frontend
+   npm install
+   npm run start
+   ```
 
-### Prerequisites
-1. Ensure **MongoDB**, **Redis**, and **RabbitMQ** are running locally.
-2. Ensure you have the **.NET 8.0 SDK** and **Node.js** installed.
-
-### Backend Services
-1. **User Orchestration Service**:
-   - Navigate to `Backend/NeoGest.Api/NeoGest.UserOrchestration`.
-   - Run `dotnet run` (Accessible on port `5219`).
-2. **Product Service**:
-   - Navigate to `Backend/NeoGest.Api/NeoGest.HubService/NeoGest.ProductService`.
-   - Run `dotnet run` (Accessible on port `5000`).
-3. **Order Service**:
-   - Navigate to `Backend/NeoGest.Api/NeoGest.HubService/NeoGest.OrderService`.
-   - Run `dotnet run` (Accessible on port `5001`).
-
-### Frontend Application
-1. Navigate to the `Frontend` directory.
-2. Run `npm install` (first time only).
-3. Run `npx ng serve` or `npm run start`.
-4. Open your browser at `http://localhost:4200`.
-
-## 🔑 Default Admin Account
-- **Email**: `admin@neogest.com`
-- **Password**: `Admin123!`
+---
+*NeoGest - Modernizing Industrial Logistics.*

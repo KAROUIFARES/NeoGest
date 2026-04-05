@@ -408,7 +408,7 @@ export class Dashboard implements OnInit, OnDestroy {
         });
     }
 
-    getRoleSeverityDash(role?: string): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined {
+    getRoleSeverityDash(role: string | null): 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast' | undefined {
         switch (role) {
             case 'Admin'      : return 'danger';
             case 'HubManager' : return 'warn';

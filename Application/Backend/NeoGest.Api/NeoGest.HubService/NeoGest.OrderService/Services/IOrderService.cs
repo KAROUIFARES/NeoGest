@@ -10,5 +10,7 @@ namespace NeoGest.OrderService.Services
         Task<OrderResponseDto> CreateOrderAsync(OrderRequestDto orderDto);
         Task UpdateOrderAsync(Guid id, OrderRequestDto orderDto);
         Task CancelOrderAsync(Guid id);
+        Task ConfirmOrderAsync(Guid id);
+        Task<IReadOnlyCollection<ProductResponseDto>> GetCachedProductsAsync();
     }
 }
