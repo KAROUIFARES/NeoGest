@@ -13,12 +13,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const router = inject(Router);
     const token = authService.getToken();
 
-    // Si un token est présent, on clone la requête pour ajouter le header Authorization
-    const authReq = token
-        ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-        : req;
+    // Attacher systématiquement la clé API NeoGest et optionnellement le token JWT
+    const apiAndAuthReq = req.clone({
+        setHeaders: {
+            'X-Api-Key': 'NeoGest_Secret_Key_2026',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+    });
 
-    return next(authReq).pipe(
+    return next(apiAndAuthReq).pipe(
         catchError((error: HttpErrorResponse) => {
             if (error.status === 401) {
                 // Token expiré ou invalide → nettoyage et redirection vers le login

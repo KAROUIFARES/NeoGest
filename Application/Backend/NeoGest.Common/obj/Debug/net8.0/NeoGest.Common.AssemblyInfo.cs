@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NeoGest.Common")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f540e62a61dc5ac401af75b38c44c50bf37ebabb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e464d99c191a9a1f626744b9ee7205421e0abf83")]
 [assembly: System.Reflection.AssemblyProductAttribute("NeoGest.Common")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NeoGest.Common")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

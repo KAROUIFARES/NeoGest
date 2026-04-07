@@ -7,6 +7,8 @@ using NeoGest.Common.Settings;
 using NeoGest.Common.MassTransit;
 using NeoGest.ProductService.Entities;
 using NeoGest.ProductService.Services;
+using NeoGest.Common.Security;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +29,17 @@ builder.Services.AddMassTransitWithRabbitMq();
 builder.Services.AddControllers(options =>
 {
     options.SuppressAsyncSuffixInActionNames = false;
+});
+
+// ── SECURITY HARDENING ───────────────────────────────────────────
+builder.Services.AddNeoGestSecurity();
+
+// ── API VERSIONING ───────────────────────────────────────────────
+builder.Services.AddApiVersioning(options =>
+{
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.ReportApiVersions = true;
 });
 
 // ── 5. AUTHENTIFICATION JWT BEARER ──────────────────────────────
@@ -122,15 +135,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// ── SECURITY HEADERS ─────────────────────────────────────────────
-app.Use(async (context, next) =>
-{
-    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-    context.Response.Headers.Append("X-Frame-Options", "DENY");
-    context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
-    context.Response.Headers.Append("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-    await next();
-});
+// Middleware de sécurité unifié (Headers, Rate Limiting, CSP)
+app.UseNeoGestSecurity();
 app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();

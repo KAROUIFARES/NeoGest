@@ -25,7 +25,11 @@
         "frameworks": {
           "net8.0": {
             "targetAlias": "net8.0",
-            "projectReferences": {}
+            "projectReferences": {
+              "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj": {
+                "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj"
+              }
+            }
           }
         },
         "warningProperties": {
@@ -83,6 +87,106 @@
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
             },
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.403/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj",
+        "projectName": "NeoGest.Common",
+        "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj",
+        "packagesPath": "C:\\Users\\Fares\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\Fares\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "AspNetCore.HealthChecks.UI.Client": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "AspNetCoreRateLimit": {
+              "target": "Package",
+              "version": "[5.0.0, )"
+            },
+            "FluentValidation.AspNetCore": {
+              "target": "Package",
+              "version": "[11.3.1, )"
+            },
+            "MassTransit": {
+              "target": "Package",
+              "version": "[8.2.5, )"
+            },
+            "MassTransit.RabbitMQ": {
+              "target": "Package",
+              "version": "[8.2.5, )"
+            },
+            "Microsoft.AspNetCore.Mvc.Versioning": {
+              "target": "Package",
+              "version": "[5.1.0, )"
+            },
+            "Microsoft.Extensions.Configuration": {
+              "target": "Package",
+              "version": "[9.0.0-preview.1.24080.9, )"
+            },
+            "Microsoft.Extensions.Configuration.Binder": {
+              "target": "Package",
+              "version": "[9.0.0-preview.1.24080.9, )"
+            },
+            "Microsoft.Extensions.DependencyInjection": {
+              "target": "Package",
+              "version": "[9.0.0-preview.1.24080.9, )"
+            },
+            "MongoDB.Driver": {
+              "target": "Package",
+              "version": "[2.24.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }

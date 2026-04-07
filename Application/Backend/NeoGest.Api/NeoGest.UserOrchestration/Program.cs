@@ -12,6 +12,8 @@ using NeoGest.User.UserOrchestration.Repository;
 using NeoGest.UserOrchestration.Services;
 using NeoGest.UserOrchestration.Helpers;
 using NeoGest.UserOrchestration.Extensions;
+using NeoGest.Common.Security;
+using Microsoft.AspNetCore.Mvc;
 
 // ================================================================
 //  Program.cs — NeoGest.UserOrchestration
@@ -27,6 +29,17 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
     });
+
+// ── SECURITY HARDENING ───────────────────────────────────────────
+builder.Services.AddNeoGestSecurity();
+
+// ── API VERSIONING ───────────────────────────────────────────────
+builder.Services.AddApiVersioning(options =>
+{
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.ReportApiVersions = true;
+});
 
 // ── 2. SWAGGER / OPENAPI ─────────────────────────────────────────
 // Configuration Swagger pour supporter l'authentification JWT Bearer
@@ -237,6 +250,9 @@ app.UseHttpsRedirection();
 
 // CORS doit être activé AVANT Authentication et Authorization
 app.UseCors("AllowAll");
+
+// Middleware de sécurité unifié (Headers, Rate Limiting, CSP)
+app.UseNeoGestSecurity();
 
 // Middleware d'authentification (vérifie le token JWT + blacklist Redis)
 app.UseAuthentication();

@@ -26,13 +26,18 @@ namespace NeoGest.OrderService.Services
         public async Task<IReadOnlyCollection<OrderResponseDto>> GetAllOrdersAsync()
         {
             var orders = await _orderRepository.GetAllAsync();
-            return orders.Select(MapToResponseDto).ToList();
+            var dtos = new List<OrderResponseDto>();
+            foreach (var order in orders)
+            {
+                dtos.Add(await MapToResponseDtoAsync(order));
+            }
+            return dtos;
         }
 
         public async Task<OrderResponseDto?> GetOrderByIdAsync(Guid id)
         {
             var order = await _orderRepository.GetAsync(id);
-            return order == null ? null : MapToResponseDto(order);
+            return order == null ? null : await MapToResponseDtoAsync(order);
         }
 
         public async Task<IReadOnlyCollection<ProductResponseDto>> GetCachedProductsAsync()
@@ -92,7 +97,7 @@ namespace NeoGest.OrderService.Services
             // Notify ProductService to decrement stock
             await _publishEndpoint.Publish(new OrderCreated(eventItems));
 
-            return MapToResponseDto(order);
+            return await MapToResponseDtoAsync(order);
         }
 
         public async Task UpdateOrderAsync(Guid id, OrderRequestDto orderDto)
@@ -141,8 +146,46 @@ namespace NeoGest.OrderService.Services
             await _orderRepository.UpdateAsync(order);
         }
 
-        private static OrderResponseDto MapToResponseDto(Order order)
+        public async Task AssignOrderAsync(Guid id, AssignmentRequestDto assignmentDto)
         {
+            var order = await _orderRepository.GetAsync(id);
+            if (order == null) throw new KeyNotFoundException($"Order {id} not found.");
+
+            order.AssignedAgentId = assignmentDto.AgentId;
+            order.AssignedAgentName = assignmentDto.AgentName;
+            order.PreparationRemark = assignmentDto.Remark;
+            order.Status = OrderStatus.InPreparation;
+
+            await _orderRepository.UpdateAsync(order);
+        }
+
+        public async Task CompletePreparationAsync(Guid id)
+        {
+            var order = await _orderRepository.GetAsync(id);
+            if (order == null) throw new KeyNotFoundException($"Order {id} not found.");
+
+            if (order.Status != OrderStatus.InPreparation)
+                throw new InvalidOperationException("Order is not in preparation.");
+
+            order.Status = OrderStatus.Prepared;
+            await _orderRepository.UpdateAsync(order);
+        }
+
+        private async Task<OrderResponseDto> MapToResponseDtoAsync(Order order)
+        {
+            var itemDtos = new List<OrderItemResponseDto>();
+            foreach (var item in order.Items)
+            {
+                var product = await _productRepository.GetAsync(item.ProductId);
+                itemDtos.Add(new OrderItemResponseDto(
+                    item.ProductId, 
+                    item.ProductName, 
+                    item.UnitPrice, 
+                    item.Quantity, 
+                    product?.WarehouseAddress ?? "Inconnu"
+                ));
+            }
+
             return new OrderResponseDto(
                 order.Id,
                 order.OrderNumber,
@@ -152,7 +195,10 @@ namespace NeoGest.OrderService.Services
                 order.Client.LastName,
                 order.Client.Phone,
                 order.Status.ToString(),
-                order.Items.Select(i => new OrderItemResponseDto(i.ProductId, i.ProductName, i.UnitPrice, i.Quantity))
+                itemDtos,
+                order.AssignedAgentId,
+                order.AssignedAgentName,
+                order.PreparationRemark
             );
         }
 

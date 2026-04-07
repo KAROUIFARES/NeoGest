@@ -34,7 +34,8 @@ namespace NeoGest.ProductService.Consumers
                         product.Name, 
                         product.Description, 
                         product.Price, 
-                        product.Quantity));
+                        product.Quantity,
+                        product.WarehouseAddress));
                 }
             }
         }

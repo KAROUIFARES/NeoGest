@@ -11,6 +11,11 @@ namespace NeoGest.OrderService.Entities
         public ClientInfo Client { get; set; } = new();
         public List<OrderItem> Items { get; set; } = new();
         public OrderStatus Status { get; set; }
+        
+        // Assignment for Preparation
+        public Guid? AssignedAgentId { get; set; }
+        public string? AssignedAgentName { get; set; }
+        public string? PreparationRemark { get; set; }
     }
 
     public class OrderItem
@@ -33,6 +38,8 @@ namespace NeoGest.OrderService.Entities
         Created,
         Modified,
         Confirmed,
+        InPreparation,
+        Prepared,
         Cancelled
     }
 }

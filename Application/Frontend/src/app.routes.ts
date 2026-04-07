@@ -10,6 +10,7 @@ import { RoleManag } from '@/pages/RoleManag/rolemanag';
 import { ProductManag } from '@/pages/ProductManag/productmanag';
 import { HubAgents } from '@/pages/HubManager/hub-manager';
 import { OrderComponent } from './app/pages/order/order.component';
+import { HubAgentOrders } from './app/pages/HubAgent/hub-agent-orders';
 
 import { authGuard } from './app/guard/auth.guard';
 import { roleGuard } from './app/guard/role.guard';
@@ -51,6 +52,12 @@ export const appRoutes: Routes = [
                 component: OrderComponent,
                 canActivate: [roleGuard],
                 data: { roles: ['HubManager'] }
+            },
+            {
+                path: 'agent-orders',
+                component: HubAgentOrders,
+                canActivate: [roleGuard],
+                data: { roles: ['HubAgent'] }
             },
             { path: 'myprofile', component: UserProfile },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },

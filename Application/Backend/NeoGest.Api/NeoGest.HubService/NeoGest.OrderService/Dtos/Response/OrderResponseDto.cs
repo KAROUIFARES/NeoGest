@@ -9,13 +9,17 @@ namespace NeoGest.OrderService.Dtos.Response
         string LastName,
         string Phone,
         string Status,
-        IEnumerable<OrderItemResponseDto> Items
+        IEnumerable<OrderItemResponseDto> Items,
+        Guid? AssignedAgentId = null,
+        string? AssignedAgentName = null,
+        string? PreparationRemark = null
     );
 
     public record OrderItemResponseDto(
         Guid ProductId,
         string ProductName,
         decimal UnitPrice,
-        int Quantity
+        int Quantity,
+        string WarehouseAddress = ""
     );
 }

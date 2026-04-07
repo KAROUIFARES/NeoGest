@@ -48,7 +48,7 @@ namespace NeoGest.ProductService.Services
             await _repository.CreateAsync(product);
 
             // Publish Event
-            await _publishEndpoint.Publish(new ProductCreated(product.Id, product.Name, product.Description, product.Price, product.Quantity));
+            await _publishEndpoint.Publish(new ProductCreated(product.Id, product.Name, product.Description, product.Price, product.Quantity, product.WarehouseAddress));
 
             return MapToResponseDto(product);
         }
@@ -73,7 +73,7 @@ namespace NeoGest.ProductService.Services
             await _repository.UpdateAsync(existingProduct);
 
             // Publish Event
-            await _publishEndpoint.Publish(new ProductUpdated(existingProduct.Id, existingProduct.Name, existingProduct.Description, existingProduct.Price, existingProduct.Quantity));
+            await _publishEndpoint.Publish(new ProductUpdated(existingProduct.Id, existingProduct.Name, existingProduct.Description, existingProduct.Price, existingProduct.Quantity, existingProduct.WarehouseAddress));
         }
 
         public async Task DeleteAsync(Guid id)

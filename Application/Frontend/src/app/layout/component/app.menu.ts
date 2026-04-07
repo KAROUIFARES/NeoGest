@@ -44,8 +44,15 @@ export class AppMenu implements OnInit {
                 visible: userRole === 'ManagerEntrepot' || userRole === 'HubManager',
                 items: [
                     { label: 'Manage Products', icon: 'pi pi-fw pi-box', routerLink: ['/productmanag'], visible: userRole === 'ManagerEntrepot' || userRole === 'HubManager' },
-                    { label: 'Hub Management', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/orders'], visible: userRole === 'HubManager' },
+                    { label: 'Manage Orders', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/orders'], visible: userRole === 'HubManager' },
                     { label: 'Hub Agents', icon: 'pi pi-fw pi-users', routerLink: ['/hubagents'], visible: userRole === 'HubManager' }
+                ]
+            },
+            {
+                label: 'Hub Agent Tasks',
+                visible: userRole === 'HubAgent',
+                items: [
+                    { label: 'My Orders to Prepare', icon: 'pi pi-fw pi-list', routerLink: ['/agent-orders'], visible: userRole === 'HubAgent' }
                 ]
             }
         ];

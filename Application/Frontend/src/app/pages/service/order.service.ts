@@ -7,6 +7,7 @@ export interface OrderItem {
     productName?: string;
     unitPrice?: number;
     quantity: number;
+    warehouseAddress?: string;
 }
 
 export interface Order {
@@ -19,6 +20,9 @@ export interface Order {
     phone: string;
     status?: string;
     items: OrderItem[];
+    assignedAgentId?: string;
+    assignedAgentName?: string;
+    preparationRemark?: string;
 }
 
 export interface CachedProduct {
@@ -40,6 +44,14 @@ export class OrderService {
         return this.http.get<Order[]>(this.API_URL);
     }
 
+    getMyOrders(): Observable<Order[]> {
+        return this.http.get<Order[]>(`${this.API_URL}/my-orders`);
+    }
+
+    getHubAgents(): Observable<any[]> {
+        return this.http.get<any[]>('http://localhost:5200/neogest/api/user/hubagents');
+    }
+
     getProducts(): Observable<CachedProduct[]> {
         return this.http.get<CachedProduct[]>(`${this.API_URL}/products`);
     }
@@ -54,5 +66,13 @@ export class OrderService {
 
     cancelOrder(id: string): Observable<void> {
         return this.http.post<void>(`${this.API_URL}/${id}/cancel`, {});
+    }
+
+    assignOrder(id: string, agentId: string, agentName: string, remark: string): Observable<void> {
+        return this.http.post<void>(`${this.API_URL}/${id}/assign`, { agentId, agentName, remark });
+    }
+
+    completePreparation(id: string): Observable<void> {
+        return this.http.post<void>(`${this.API_URL}/${id}/complete`, {});
     }
 }

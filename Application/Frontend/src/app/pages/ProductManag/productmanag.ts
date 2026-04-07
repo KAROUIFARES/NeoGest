@@ -9,10 +9,10 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
-import { ToolbarModule } from 'primeng/toolbar';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { SelectButtonModule } from 'primeng/selectbutton';
+import { TagModule } from 'primeng/tag';
+import { TabsModule } from 'primeng/tabs';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { RealProductService, Product, ProductRequest } from '../service/real-product.service';
 
@@ -30,64 +30,79 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
         DatePickerModule,
         DialogModule,
         ToastModule,
-        ToolbarModule,
         ConfirmDialogModule,
         TooltipModule,
-        SelectButtonModule
+        TabsModule,
+        TagModule
     ],
     providers: [MessageService, ConfirmationService],
     template: `
-        <div class="card">
-            <p-toast></p-toast>
-            <p-toolbar styleClass="mb-4 gap-2">
-                <ng-template pTemplate="left">
-                    <div class="flex items-center gap-4">
-                        <p-button label="New Product" icon="pi pi-plus" severity="success" (onClick)="openNew()"></p-button>
-                        <p-selectButton [options]="stockFilterOptions" [(ngModel)]="selectedStockFilter" optionLabel="label" optionValue="value" (onChange)="applyStockFilter()"></p-selectButton>
+        <div class="grid grid-cols-12 gap-8">
+            <div class="col-span-12">
+                <div class="card">
+                    <p-toast></p-toast>
+                    <div class="flex justify-between items-center mb-6">
+                        <h5 class="m-0 text-2xl font-bold">Manage Products</h5>
+                        <p-button label="New Product" icon="pi pi-plus" (onClick)="openNew()"></p-button>
                     </div>
-                </ng-template>
-            </p-toolbar>
 
-            <p-table #dt [value]="filteredProducts" [rows]="10" [paginator]="true" [globalFilterFields]="['name', 'description', 'warehouseAddress']" [tableStyle]="{ 'min-width': '75rem' }" [rowHover]="true" dataKey="id" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} products" [showCurrentPageReport]="true">
-                <ng-template pTemplate="caption">
-                    <div class="flex align-items-center justify-content-between">
-                        <h5 class="m-0">Product Management</h5>
-                        <span class="p-input-icon-left">
-                            <i class="pi pi-search"></i>
-                            <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Search..." />
-                        </span>
-                    </div>
-                </ng-template>
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
-                        <th>Description</th>
-                        <th pSortableColumn="price">Price <p-sortIcon field="price"></p-sortIcon></th>
-                        <th pSortableColumn="quantity">Qty <p-sortIcon field="quantity"></p-sortIcon></th>
-                        <th>Entry Date</th>
-                        <th>Expiry Date</th>
-                        <th>Warehouse Address</th>
-                        <th>Actions</th>
-                    </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-product>
-                    <tr>
-                        <td>{{ product.name }}</td>
-                        <td>{{ product.description }}</td>
-                        <td>{{ product.price | currency : 'TND' }}</td>
-                        <td>{{ product.quantity }}</td>
-                        <td>{{ product.entryDate | date : 'dd/MM/yyyy' }}</td>
-                        <td>{{ product.expiryDate | date : 'dd/MM/yyyy' }}</td>
-                        <td>{{ product.warehouseAddress }}</td>
-                        <td>
-                            <div class="flex gap-2 align-items-center">
-                                <p-button icon="pi pi-eye" [rounded]="true" [outlined]="true" severity="info" (onClick)="triggerLED(product)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></p-button>
-                                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" severity="success" (onClick)="editProduct(product)" pTooltip="edit product" tooltipPosition="bottom"></p-button>
-                            </div>
-                        </td>
-                    </tr>
-                </ng-template>
-            </p-table>
+                    <p-tabs [value]="0">
+                        <p-tablist>
+                            <p-tab [value]="0">Tous les produits</p-tab>
+                            <p-tab [value]="1">En Stock</p-tab>
+                            <p-tab [value]="2">Hors Stock</p-tab>
+                        </p-tablist>
+                        <p-tabpanels>
+                            <p-tabpanel [value]="0">
+                                <ng-container *ngTemplateOutlet="productTable; context: { $implicit: products }"></ng-container>
+                            </p-tabpanel>
+                            <p-tabpanel [value]="1">
+                                <ng-container *ngTemplateOutlet="productTable; context: { $implicit: getInStockProducts() }"></ng-container>
+                            </p-tabpanel>
+                            <p-tabpanel [value]="2">
+                                <ng-container *ngTemplateOutlet="productTable; context: { $implicit: getOutOfStockProducts() }"></ng-container>
+                            </p-tabpanel>
+                        </p-tabpanels>
+                    </p-tabs>
+
+                    <ng-template #productTable let-data>
+                        <p-table #dt [value]="data" [rows]="10" [paginator]="true" [globalFilterFields]="['name', 'description', 'warehouseAddress']" [tableStyle]="{ 'min-width': '75rem' }" [rowHover]="true" dataKey="id">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+                                    <th>Description</th>
+                                    <th pSortableColumn="price">Price <p-sortIcon field="price"></p-sortIcon></th>
+                                    <th pSortableColumn="quantity">Qty <p-sortIcon field="quantity"></p-sortIcon></th>
+                                    <th>Entry Date</th>
+                                    <th>Expiry Date</th>
+                                    <th>Warehouse Address</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-product>
+                                <tr>
+                                    <td>{{ product.name }}</td>
+                                    <td>{{ product.description }}</td>
+                                    <td>{{ product.price | currency : 'TND' }}</td>
+                                    <td>
+                                        <p-tag [value]="product.quantity.toString()" [severity]="product.quantity > 0 ? 'success' : 'danger'"></p-tag>
+                                    </td>
+                                    <td>{{ product.entryDate | date : 'dd/MM/yyyy' }}</td>
+                                    <td>{{ product.expiryDate | date : 'dd/MM/yyyy' }}</td>
+                                    <td>{{ product.warehouseAddress }}</td>
+                                    <td>
+                                        <div class="flex gap-2 align-items-center">
+                                            <p-button icon="pi pi-eye" [rounded]="true" [outlined]="true" [rounded]="true" [text]="true" severity="info" (onClick)="triggerLED(product)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></p-button>
+                                            <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" [rounded]="true" [text]="true" severity="success" (onClick)="editProduct(product)" pTooltip="edit product" tooltipPosition="bottom"></p-button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
 
             <p-dialog [(visible)]="productDialog" [style]="{ width: '600px' }" header="Product Details" [modal]="true" styleClass="p-fluid">
                 <ng-template pTemplate="content">
@@ -146,29 +161,20 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
             </p-dialog>
 
             <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
-        </div>
     `
 })
 export class ProductManag implements OnInit {
     products: Product[] = [];
-    filteredProducts: Product[] = [];
     productDialog: boolean = false;
     product: any = {};
     submitted: boolean = false;
-
-    // Filter properties
-    stockFilterOptions: any[] = [
-        { label: 'In Stock', value: 'inStock' },
-        { label: 'Out of Stock', value: 'outOfStock' }
-    ];
-    selectedStockFilter: string = 'inStock';
 
     // Dates helpers for calendar
     manufacturingDate: Date | null = null;
     entryDate: Date | null = null;
     expiryDate: Date | null = null;
 
-    constructor(private productService: RealProductService, private messageService: MessageService, private confirmationService: ConfirmationService) {}
+    constructor(private productService: RealProductService, private messageService: MessageService, private confirmationService: ConfirmationService) { }
 
     /**
      * Component initialization hook. Loads products on startup.
@@ -184,7 +190,6 @@ export class ProductManag implements OnInit {
         this.productService.getProducts().subscribe({
             next: (data) => {
                 this.products = data;
-                this.applyStockFilter();
             },
             error: (err) => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not load products.', life: 3000 })
         });
@@ -193,12 +198,12 @@ export class ProductManag implements OnInit {
     /**
      * Applies the selected stock filter to the product list.
      */
-    applyStockFilter() {
-        if (this.selectedStockFilter === 'inStock') {
-            this.filteredProducts = this.products.filter(p => p.quantity > 0);
-        } else {
-            this.filteredProducts = this.products.filter(p => p.quantity <= 0);
-        }
+    getInStockProducts() {
+        return this.products.filter(p => p.quantity > 0);
+    }
+
+    getOutOfStockProducts() {
+        return this.products.filter(p => p.quantity <= 0);
     }
 
     /**
@@ -245,7 +250,6 @@ export class ProductManag implements OnInit {
                 this.productService.deleteProduct(product.id).subscribe({
                     next: () => {
                         this.products = this.products.filter((val) => val.id !== product.id);
-                        this.applyStockFilter();
                         this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Product deleted successfully.', life: 3000 });
                     },
                     error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not delete product.', life: 3000 })

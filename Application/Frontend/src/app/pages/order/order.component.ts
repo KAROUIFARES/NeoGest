@@ -18,15 +18,15 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
     selector: 'app-orders',
     standalone: true,
     imports: [
-        CommonModule, 
-        FormsModule, 
-        TableModule, 
-        ButtonModule, 
-        DialogModule, 
-        InputTextModule, 
-        InputNumberModule, 
-        SelectModule, 
-        TagModule, 
+        CommonModule,
+        FormsModule,
+        TableModule,
+        ButtonModule,
+        DialogModule,
+        InputTextModule,
+        InputNumberModule,
+        SelectModule,
+        TagModule,
         TooltipModule,
         TabsModule,
         ToastModule
@@ -43,18 +43,26 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
 
                     <p-tabs [value]="0">
                         <p-tablist>
-                            <p-tab [value]="0">En cours</p-tab>
-                            <p-tab [value]="1">Confirmer</p-tab>
-                            <p-tab [value]="2">Annuler</p-tab>
+                            <p-tab [value]="0">Nouveau</p-tab>
+                            <p-tab [value]="1">Confirmé</p-tab>
+                            <p-tab [value]="2">En préparation</p-tab>
+                            <p-tab [value]="3">Préparé</p-tab>
+                            <p-tab [value]="4">Annulé</p-tab>
                         </p-tablist>
                         <p-tabpanels>
                             <p-tabpanel [value]="0">
-                                <ng-container *ngTemplateOutlet="orderTable; context: { $implicit: getInProgressOrders() }"></ng-container>
+                                <ng-container *ngTemplateOutlet="orderTable; context: { $implicit: getNewOrders() }"></ng-container>
                             </p-tabpanel>
                             <p-tabpanel [value]="1">
                                 <ng-container *ngTemplateOutlet="orderTable; context: { $implicit: getConfirmedOrders() }"></ng-container>
                             </p-tabpanel>
                             <p-tabpanel [value]="2">
+                                <ng-container *ngTemplateOutlet="orderTable; context: { $implicit: getInPreparationOrders() }"></ng-container>
+                            </p-tabpanel>
+                            <p-tabpanel [value]="3">
+                                <ng-container *ngTemplateOutlet="orderTable; context: { $implicit: getPreparedOrders() }"></ng-container>
+                            </p-tabpanel>
+                            <p-tabpanel [value]="4">
                                 <ng-container *ngTemplateOutlet="orderTable; context: { $implicit: getCancelledOrders() }"></ng-container>
                             </p-tabpanel>
                         </p-tabpanels>
@@ -68,6 +76,7 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                                     <th>Date</th>
                                     <th>Client</th>
                                     <th>Total</th>
+                                    <th>Assigned To</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
@@ -79,16 +88,31 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                                     <td>{{ order.firstName }} {{ order.lastName }} ({{ order.phone }})</td>
                                     <td class="text-blue-600 font-bold">{{ order.totalPrice | currency:'EUR' }}</td>
                                     <td>
+                                        <div *ngIf="order.assignedAgentName" class="flex flex-col gap-1">
+                                            <span class="text-sm font-semibold">{{ order.assignedAgentName }}</span>
+                                            <small *ngIf="order.preparationRemark" class="text-xs text-gray-500 italic">"{{ order.preparationRemark }}"</small>
+                                        </div>
+                                        <span *ngIf="!order.assignedAgentName" class="text-gray-400">—</span>
+                                    </td>
+                                    <td>
                                         <p-tag [value]="order.status" [severity]="getStatusSeverity(order.status)"></p-tag>
                                     </td>
                                     <td>
                                         <div class="flex gap-2">
-                                            <button *ngIf="order.status !== 'Cancelled' && order.status !== 'Confirmed'"
-                                                    pButton pRipple icon="pi pi-check" class="p-button-rounded p-button-success p-button-text" 
+                                            <button *ngIf="order.status === 'Created' || order.status === 'Modified'"
+                                                    pButton pRipple icon="pi pi-check" [rounded]="true" [text]="true" severity="success"
                                                     (click)="confirmOrder(order)" pTooltip="Confirm Order" tooltipPosition="bottom"></button>
                                             
-                                            <button *ngIf="order.status !== 'Cancelled'"
-                                                    pButton pRipple icon="pi pi-times" class="p-button-rounded p-button-danger p-button-text" 
+                                            <button *ngIf="order.status === 'Confirmed'"
+                                                    pButton pRipple icon="pi pi-user-plus" [rounded]="true" [text]="true" severity="help"
+                                                    (click)="openAssign(order)" pTooltip="Assign Agent" tooltipPosition="bottom"></button>
+
+                                            <button *ngIf="order.status === 'InPreparation'"
+                                                    pButton pRipple icon="pi pi-verified" [rounded]="true" [text]="true" severity="success"
+                                                    (click)="completePrep(order)" pTooltip="Mark as Prepared" tooltipPosition="bottom"></button>
+
+                                            <button *ngIf="order.status !== 'Cancelled' && order.status !== 'Prepared'"
+                                                    pButton pRipple icon="pi pi-times" [rounded]="true" [text]="true" severity="danger"
                                                     (click)="cancelOrder(order)" pTooltip="Cancel Order" tooltipPosition="bottom"></button>
                                         </div>
                                     </td>
@@ -99,6 +123,31 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                 </div>
             </div>
         </div>
+
+        <!-- ASSIGN AGENT DIALOG -->
+        <p-dialog [(visible)]="assignDialog" [style]="{width: '450px'}" header="Assign Order for Preparation" [modal]="true" class="p-fluid">
+            <ng-template pTemplate="content">
+                <div class="field mb-4">
+                    <label for="agent">Select Hub Agent</label>
+                    <p-select [options]="hubAgents" [(ngModel)]="selectedAgent" optionLabel="firstName" placeholder="Select an agent" appendTo="body" [style]="{width: '100%'}">
+                         <ng-template let-agent pTemplate="item">
+                            <div class="flex align-items-center gap-2">
+                                <span>{{agent.firstName}} {{agent.lastName}}</span>
+                                <p-tag [severity]="agent.isClockedIn ? 'success' : 'secondary'" [rounded]="true" styleClass="text-[10px]"></p-tag>
+                            </div>
+                        </ng-template>
+                    </p-select>
+                </div>
+                <div class="field">
+                    <label for="remark">Instructions / Remark</label>
+                    <textarea id="remark" pInputTextarea [(ngModel)]="assignmentRemark" rows="3" placeholder="Add some instructions for the agent..."></textarea>
+                </div>
+            </ng-template>
+            <ng-template pTemplate="footer">
+                <button pButton pRipple label="Cancel" icon="pi pi-times" [text]="true" (click)="assignDialog = false"></button>
+                <button pButton pRipple label="Assign Order" icon="pi pi-check" [disabled]="!selectedAgent" (click)="confirmAssign()"></button>
+            </ng-template>
+        </p-dialog>
 
         <!-- NEW ORDER DIALOG -->
         <p-dialog [(visible)]="orderDialog" [style]="{width: '650px'}" header="Create New Order" [modal]="true" class="p-fluid">
@@ -181,10 +230,17 @@ export class OrderComponent implements OnInit {
     orders: Order[] = [];
     availableProducts: CachedProduct[] = [];
     orderDialog: boolean = false;
+    assignDialog: boolean = false;
     newOrder: any = {};
     selectedProduct: CachedProduct | null = null;
     itemQuantity: number = 1;
     currentItems: OrderItem[] = [];
+
+    // Assignment properties
+    hubAgents: any[] = [];
+    selectedAgent: any = null;
+    assignmentRemark: string = '';
+    selectedOrder: Order | null = null;
 
     private orderService = inject(OrderService);
     private messageService = inject(MessageService);
@@ -192,6 +248,7 @@ export class OrderComponent implements OnInit {
     ngOnInit() {
         this.loadOrders();
         this.loadProducts();
+        this.loadHubAgents();
     }
 
     loadOrders() {
@@ -202,12 +259,24 @@ export class OrderComponent implements OnInit {
         this.orderService.getProducts().subscribe(data => this.availableProducts = data);
     }
 
-    getInProgressOrders() {
+    loadHubAgents() {
+        this.orderService.getHubAgents().subscribe(data => this.hubAgents = (data as any).data ?? data);
+    }
+
+    getNewOrders() {
         return this.orders.filter(o => o.status === 'Created' || o.status === 'Modified');
     }
 
     getConfirmedOrders() {
         return this.orders.filter(o => o.status === 'Confirmed');
+    }
+
+    getInPreparationOrders() {
+        return this.orders.filter(o => o.status === 'InPreparation');
+    }
+
+    getPreparedOrders() {
+        return this.orders.filter(o => o.status === 'Prepared');
     }
 
     getCancelledOrders() {
@@ -239,7 +308,7 @@ export class OrderComponent implements OnInit {
                 quantity: this.itemQuantity
             });
         }
-        
+
         this.selectedProduct = null;
         this.itemQuantity = 1;
     }
@@ -298,11 +367,53 @@ export class OrderComponent implements OnInit {
         });
     }
 
+    openAssign(order: Order) {
+        this.selectedOrder = order;
+        this.selectedAgent = null;
+        this.assignmentRemark = '';
+        this.assignDialog = true;
+    }
+
+    confirmAssign() {
+        if (!this.selectedOrder?.id || !this.selectedAgent) return;
+
+        this.orderService.assignOrder(
+            this.selectedOrder.id,
+            this.selectedAgent.id,
+            `${this.selectedAgent.firstName} ${this.selectedAgent.lastName}`,
+            this.assignmentRemark
+        ).subscribe({
+            next: () => {
+                this.messageService.add({ severity: 'success', summary: 'Assigned', detail: 'Agent assigned to order', life: 3000 });
+                this.loadOrders();
+                this.assignDialog = false;
+            },
+            error: (err) => {
+                this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to assign agent' });
+            }
+        });
+    }
+
+    completePrep(order: Order) {
+        if (!order.id) return;
+        this.orderService.completePreparation(order.id!).subscribe({
+            next: () => {
+                this.messageService.add({ severity: 'success', summary: 'Completed', detail: 'Order Marked as Prepared', life: 3000 });
+                this.loadOrders();
+            },
+            error: (err) => {
+                this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to complete preparation' });
+            }
+        });
+    }
+
     getStatusSeverity(status: string): 'success' | 'info' | 'warn' | 'danger' | 'contrast' | undefined {
         switch (status) {
             case 'Created': return 'success';
             case 'Modified': return 'warn';
             case 'Confirmed': return 'info';
+            case 'InPreparation': return 'contrast';
+            case 'Prepared': return 'success';
             case 'Cancelled': return 'danger';
             default: return 'info';
         }
