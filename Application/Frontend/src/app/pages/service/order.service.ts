@@ -31,6 +31,7 @@ export interface CachedProduct {
     description: string;
     price: number;
     availableQuantity: number;
+    warehouseAddress?: string;
 }
 
 @Injectable({

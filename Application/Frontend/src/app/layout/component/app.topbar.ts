@@ -20,8 +20,7 @@ import { TooltipModule } from 'primeng/tooltip';
                 <i class="pi pi-bars"></i>
             </button>
             <a class="layout-topbar-logo" routerLink="/">
-                <i class="pi pi-shield text-primary" style="font-size: 2rem; margin-right: 10px;"></i>
-                <span>NEOGEST</span>
+                <img src="assets/Image/NeoGest.png" alt="NeoGest Logo" style="height: 35px; width: auto;" />
             </a>
         </div>
 

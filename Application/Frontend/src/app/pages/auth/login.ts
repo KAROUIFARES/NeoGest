@@ -25,8 +25,8 @@ import { ToastModule } from 'primeng/toast';
                 <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
                     <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px">
                         <div class="text-center mb-8">
-                            <i class="pi pi-shield text-primary mb-4" style="font-size: 4rem"></i>
-                            <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">NeoGest Authentication</div>
+                            <img src="assets/Image/NeoGest.png" alt="NeoGest Logo" class="mb-5 mx-auto" style="width: 250px; display: block;" />
+                            <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Authentication</div>
                             <span class="text-muted-color font-medium">Please sign in to access your dashboard</span>
                         </div>
 
@@ -63,7 +63,7 @@ export class Login {
 
     onLogin() {
         if (!this.email || !this.password) {
-            this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Veuillez remplir tous les champs.' });
+            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please fill in all fields.' });
             return;
         }
 
@@ -79,7 +79,7 @@ export class Login {
             },
             error: (err) => {
                 this.loading = false;
-                this.messageService.add({ severity: 'error', summary: 'Échec', detail: 'Email ou mot de passe incorrect.' });
+                this.messageService.add({ severity: 'error', summary: 'Failed', detail: 'Invalid email or password.' });
             }
         });
     }

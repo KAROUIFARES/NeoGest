@@ -36,5 +36,10 @@ namespace NeoGest.ProductService.Entities
         /// Adresse dans l'entrepôt pour la localisation électronique.
         /// </summary>
         public string WarehouseAddress { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Seuil critique de réapprovisionnement.
+        /// </summary>
+        public int ReorderQuantity { get; set; }
     }
 }

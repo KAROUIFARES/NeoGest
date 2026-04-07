@@ -43,11 +43,11 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
 
                     <p-tabs [value]="0">
                         <p-tablist>
-                            <p-tab [value]="0">Nouveau</p-tab>
-                            <p-tab [value]="1">Confirmé</p-tab>
-                            <p-tab [value]="2">En préparation</p-tab>
-                            <p-tab [value]="3">Préparé</p-tab>
-                            <p-tab [value]="4">Annulé</p-tab>
+                            <p-tab [value]="0">New</p-tab>
+                            <p-tab [value]="1">Confirmed</p-tab>
+                            <p-tab [value]="2">In Preparation</p-tab>
+                            <p-tab [value]="3">Prepared</p-tab>
+                            <p-tab [value]="4">Cancelled</p-tab>
                         </p-tablist>
                         <p-tabpanels>
                             <p-tabpanel [value]="0">
@@ -86,7 +86,7 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                                     <td class="font-bold">{{ order.orderNumber }}</td>
                                     <td>{{ order.createdDate | date:'medium' }}</td>
                                     <td>{{ order.firstName }} {{ order.lastName }} ({{ order.phone }})</td>
-                                    <td class="text-blue-600 font-bold">{{ order.totalPrice | currency:'EUR' }}</td>
+                                    <td class="text-blue-600 font-bold">{{ order.totalPrice | currency:'TND':'DT ' }}</td>
                                     <td>
                                         <div *ngIf="order.assignedAgentName" class="flex flex-col gap-1">
                                             <span class="text-sm font-semibold">{{ order.assignedAgentName }}</span>
@@ -99,6 +99,9 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                                     </td>
                                     <td>
                                         <div class="flex gap-2">
+                                            <button pButton pRipple icon="pi pi-eye" [rounded]="true" [text]="true" severity="info"
+                                                    (click)="viewOrderDetails(order)" pTooltip="View Details & Locate" tooltipPosition="bottom"></button>
+
                                             <button *ngIf="order.status === 'Created' || order.status === 'Modified'"
                                                     pButton pRipple icon="pi pi-check" [rounded]="true" [text]="true" severity="success"
                                                     (click)="confirmOrder(order)" pTooltip="Confirm Order" tooltipPosition="bottom"></button>
@@ -195,9 +198,9 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                         <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
                             <tr>
                                 <td>{{ item.productName }}</td>
-                                <td>{{ item.unitPrice | currency:'EUR' }}</td>
+                                <td>{{ item.unitPrice | currency:'TND':'DT ' }}</td>
                                 <td>{{ item.quantity }}</td>
-                                <td>{{ (item.unitPrice * item.quantity) | currency:'EUR' }}</td>
+                                <td>{{ (item.unitPrice * item.quantity) | currency:'TND':'DT ' }}</td>
                                 <td>
                                     <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text" (click)="removeItem(rowIndex)"></button>
                                 </td>
@@ -206,7 +209,7 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                         <ng-template pTemplate="footer">
                              <tr *ngIf="currentItems.length > 0">
                                 <td colspan="3" class="text-right font-bold">Grand Total:</td>
-                                <td class="text-blue-600 font-bold text-lg">{{ calculateTotal() | currency:'EUR' }}</td>
+                                <td class="text-blue-600 font-bold text-lg">{{ calculateTotal() | currency:'TND':'DT ' }}</td>
                                 <td></td>
                             </tr>
                         </ng-template>
@@ -219,6 +222,49 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                 <button pButton pRipple label="Submit Order" icon="pi pi-check" class="p-button-primary" 
                         [disabled]="currentItems.length === 0 || !newOrder.firstName || !newOrder.lastName || !newOrder.phone"
                         (click)="saveOrder()"></button>
+            </ng-template>
+        </p-dialog>
+
+        <!-- ORDER DETAILS DIALOG -->
+        <p-dialog [(visible)]="orderDetailsDialog" [style]="{width: '700px'}" header="Order Details" [modal]="true" class="p-fluid">
+            <ng-template pTemplate="content">
+                <div *ngIf="selectedOrderDetails">
+                    <div class="mb-4 bg-blue-50 p-3 rounded">
+                        <p class="m-0"><span class="font-bold">Client:</span> {{ selectedOrderDetails.firstName }} {{ selectedOrderDetails.lastName }}</p>
+                        <p class="m-0"><span class="font-bold">Phone:</span> {{ selectedOrderDetails.phone }}</p>
+                    </div>
+                    
+                    <h4 class="text-lg font-medium mb-3">Products to Prepare</h4>
+                    <p-table [value]="selectedOrderDetails.items">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Location</th>
+                                <th>Locate</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-item>
+                            <tr>
+                                <td class="font-medium">{{ item.productName }}</td>
+                                <td><p-tag [value]="item.quantity?.toString()" severity="info"></p-tag></td>
+                                <td>
+                                    <div class="flex align-items-center gap-2">
+                                        <i class="pi pi-map-marker text-blue-500"></i>
+                                        <span class="font-semibold">{{ getProductAddress(item.productId) }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <button pButton pRipple icon="pi pi-search" class="p-button-rounded p-button-info p-button-outlined" 
+                                            (click)="triggerLED(item.productId)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></button>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+            </ng-template>
+            <ng-template pTemplate="footer">
+                <button pButton pRipple label="Close" icon="pi pi-times" class="p-button-text" (click)="orderDetailsDialog = false"></button>
             </ng-template>
         </p-dialog>
     `,
@@ -241,6 +287,10 @@ export class OrderComponent implements OnInit {
     selectedAgent: any = null;
     assignmentRemark: string = '';
     selectedOrder: Order | null = null;
+    
+    // Details properties
+    orderDetailsDialog: boolean = false;
+    selectedOrderDetails: Order | null = null;
 
     private orderService = inject(OrderService);
     private messageService = inject(MessageService);
@@ -417,5 +467,26 @@ export class OrderComponent implements OnInit {
             case 'Cancelled': return 'danger';
             default: return 'info';
         }
+    }
+
+    viewOrderDetails(order: Order) {
+        this.selectedOrderDetails = order;
+        this.orderDetailsDialog = true;
+    }
+
+    getProductAddress(productId: string): string {
+        const prod = this.availableProducts.find(p => p.id === productId);
+        return prod?.warehouseAddress || 'Unknown Location';
+    }
+
+    triggerLED(productId: string) {
+        const address = this.getProductAddress(productId);
+        console.log(`[LED] Signal sent to turn on LED at warehouse address: ${address}`);
+        this.messageService.add({
+            severity: 'info',
+            summary: 'LED Activated',
+            detail: `Product location (${address}) is highlighted.`,
+            life: 3000
+        });
     }
 }

@@ -48,9 +48,10 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
 
                     <p-tabs [value]="0">
                         <p-tablist>
-                            <p-tab [value]="0">Tous les produits</p-tab>
-                            <p-tab [value]="1">En Stock</p-tab>
-                            <p-tab [value]="2">Hors Stock</p-tab>
+                            <p-tab [value]="0">All Products</p-tab>
+                            <p-tab [value]="1">In Stock</p-tab>
+                            <p-tab [value]="2">Low Stock</p-tab>
+                            <p-tab [value]="3">Out of Stock</p-tab>
                         </p-tablist>
                         <p-tabpanels>
                             <p-tabpanel [value]="0">
@@ -60,6 +61,9 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
                                 <ng-container *ngTemplateOutlet="productTable; context: { $implicit: getInStockProducts() }"></ng-container>
                             </p-tabpanel>
                             <p-tabpanel [value]="2">
+                                <ng-container *ngTemplateOutlet="productTable; context: { $implicit: getSoonOutOfStockProducts() }"></ng-container>
+                            </p-tabpanel>
+                            <p-tabpanel [value]="3">
                                 <ng-container *ngTemplateOutlet="productTable; context: { $implicit: getOutOfStockProducts() }"></ng-container>
                             </p-tabpanel>
                         </p-tabpanels>
@@ -83,7 +87,7 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
                                 <tr>
                                     <td>{{ product.name }}</td>
                                     <td>{{ product.description }}</td>
-                                    <td>{{ product.price | currency : 'TND' }}</td>
+                                    <td>{{ product.price | currency:'TND':'DT ' }}</td>
                                     <td>
                                         <p-tag [value]="product.quantity.toString()" [severity]="product.quantity > 0 ? 'success' : 'danger'"></p-tag>
                                     </td>
@@ -120,11 +124,15 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
                         <div class="flex gap-3">
                             <div class="flex flex-col gap-2 w-full">
                                 <label for="price" class="font-bold">Unit Price</label>
-                                <p-inputNumber id="price" [(ngModel)]="product.price" mode="currency" currency="TND" locale="fr-TN" placeholder="0.00"></p-inputNumber>
+                                <p-inputNumber id="price" [(ngModel)]="product.price" mode="currency" currency="TND" locale="en-US" placeholder="0.00"></p-inputNumber>
                             </div>
                             <div class="flex flex-col gap-2 w-full">
                                 <label for="quantity" class="font-bold">Stock Quantity <span class="text-red-500">*</span></label>
                                 <p-inputNumber id="quantity" [(ngModel)]="product.quantity" placeholder="0" [showButtons]="true"></p-inputNumber>
+                            </div>
+                            <div class="flex flex-col gap-2 w-full">
+                                <label for="reorderQuantity" class="font-bold">Reorder Threshold <span class="text-red-500">*</span></label>
+                                <p-inputNumber id="reorderQuantity" [(ngModel)]="product.reorderQuantity" placeholder="0" [showButtons]="true" pTooltip="Quantité minimale avant alerte"></p-inputNumber>
                             </div>
                         </div>
 
@@ -199,7 +207,11 @@ export class ProductManag implements OnInit {
      * Applies the selected stock filter to the product list.
      */
     getInStockProducts() {
-        return this.products.filter(p => p.quantity > 0);
+        return this.products.filter(p => p.quantity > p.reorderQuantity);
+    }
+
+    getSoonOutOfStockProducts() {
+        return this.products.filter(p => p.quantity <= p.reorderQuantity && p.quantity > 0);
     }
 
     getOutOfStockProducts() {
@@ -278,6 +290,7 @@ export class ProductManag implements OnInit {
                 description: this.product.description || '',
                 price: this.product.price || 0,
                 quantity: this.product.quantity || 0,
+                reorderQuantity: this.product.reorderQuantity || 0,
                 warehouseAddress: this.product.warehouseAddress || '',
                 manufacturingDate: this.manufacturingDate?.toISOString() || new Date().toISOString(),
                 entryDate: this.entryDate?.toISOString() || new Date().toISOString(),

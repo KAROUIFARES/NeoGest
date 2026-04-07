@@ -128,7 +128,7 @@ interface RoleOption { label: string; value: string; }
                                 [rounded]="true" [text]="true"
                                 severity="success"
                                 (click)="openHistoryDialog(user)"
-                                pTooltip="Historique de pointage"
+                                pTooltip="Attendance history"
                                 tooltipPosition="bottom">
                             </p-button>
                             <p-button
@@ -279,10 +279,10 @@ interface RoleOption { label: string; value: string; }
             </ng-template>
         </p-dialog>
 
-        <!-- ═══════════════ DIALOG : MODIFIER UN UTILISATEUR ══════════════ -->
+        <!-- ═══════════════ DIALOG : EDIT USER ══════════════ -->
         <p-dialog
             [(visible)]="showEditDialog"
-            [header]="'Modifier — ' + (selectedUser?.firstName || '') + ' ' + (selectedUser?.lastName || '')"
+            [header]="'Edit — ' + (selectedUser?.firstName || '') + ' ' + (selectedUser?.lastName || '')"
             [modal]="true"
             [style]="{width: '520px', minHeight: '420px'}"
             [contentStyle]="{overflow: 'visible', minHeight: '300px'}"
@@ -352,10 +352,10 @@ interface RoleOption { label: string; value: string; }
             </ng-template>
         </p-dialog>
 
-        <!-- ═══════════════ DIALOG : CHANGER LE MOT DE PASSE ══════════════ -->
+        <!-- ═══════════════ DIALOG : CHANGE PASSWORD ══════════════ -->
         <p-dialog
             [(visible)]="showPasswordDialog"
-            [header]="'Mot de passe — ' + (selectedUser?.firstName || '') + ' ' + (selectedUser?.lastName || '')"
+            [header]="'Password — ' + (selectedUser?.firstName || '') + ' ' + (selectedUser?.lastName || '')"
             [modal]="true"
             [style]="{width: '440px'}"
             [draggable]="false"
@@ -398,7 +398,7 @@ interface RoleOption { label: string; value: string; }
                     </small>
                     <small class="field-error"
                         *ngIf="passwordForm.get('confirmNewPassword')?.invalid && passwordForm.get('confirmNewPassword')?.touched && !passwordForm.errors?.['passwordsMismatch']">
-                        La confirmation est obligatoire.
+                        Confirmation is required.
                     </small>
                 </div>
 
@@ -530,7 +530,6 @@ export class UserManag implements OnInit {
 
     private readonly API_URL = 'http://localhost:5200/neogest/api/user';
     private readonly POINTAGE_URL = 'http://localhost:5200/neogest/api/pointage';
-    private readonly SGP_URL = 'http://192.168.43.141'; // IP du SGP (ESP32)
 
     intervalId: any;
 
@@ -773,7 +772,7 @@ export class UserManag implements OnInit {
 
         const initialTag = user.rfidTag || null;
 
-        this.http.get(`${this.SGP_URL}/mode/assign?userId=${user.id}`, { responseType: 'text' })
+        this.http.get<any>(`${this.API_URL}/sgp/mode/assign?userId=${user.id}`)
             .subscribe({
                 next: () => {
                     this.rfidAssignStarted = true;

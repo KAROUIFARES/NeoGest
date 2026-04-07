@@ -12,6 +12,7 @@ export interface Product {
     manufacturingDate: string;
     expiryDate: string;
     warehouseAddress: string;
+    reorderQuantity: number;
 }
 
 export interface ProductRequest {
@@ -23,6 +24,7 @@ export interface ProductRequest {
     manufacturingDate: string;
     expiryDate: string;
     warehouseAddress: string;
+    reorderQuantity: number;
 }
 
 @Injectable({

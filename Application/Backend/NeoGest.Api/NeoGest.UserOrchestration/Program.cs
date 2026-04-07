@@ -30,6 +30,8 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
     });
 
+builder.Services.AddHttpClient();
+
 // ── SECURITY HARDENING ───────────────────────────────────────────
 builder.Services.AddNeoGestSecurity();
 

@@ -7,6 +7,8 @@ import { ToastModule } from 'primeng/toast';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { TabsModule } from 'primeng/tabs';
+import { DialogModule } from 'primeng/dialog';
+import { TooltipModule } from 'primeng/tooltip';
 import { OrderService } from '../service/order.service';
 
 interface OrderItem {
@@ -32,17 +34,17 @@ interface Order {
 @Component({
     selector: 'app-hub-agent-orders',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableModule, ToastModule, ButtonModule, TagModule, TabsModule],
+    imports: [CommonModule, FormsModule, TableModule, ToastModule, ButtonModule, TagModule, TabsModule, DialogModule, TooltipModule],
     providers: [MessageService],
     template: `
         <div class="card">
-            <h2 class="text-2xl font-semibold mb-4">Commandes à Préparer</h2>
+            <h2 class="text-2xl font-semibold mb-4">Orders to Prepare</h2>
             <p-toast></p-toast>
             
             <p-tabs [value]="0">
                 <p-tablist>
-                    <p-tab [value]="0">À préparer</p-tab>
-                    <p-tab [value]="1">Préparé</p-tab>
+                    <p-tab [value]="0">Pending Preparation</p-tab>
+                    <p-tab [value]="1">Prepared</p-tab>
                 </p-tablist>
                 <p-tabpanels>
                     <p-tabpanel [value]="0">
@@ -55,23 +57,19 @@ interface Order {
             </p-tabs>
 
             <ng-template #orderTable let-ordersList>
-                <p-table [value]="ordersList" [loading]="loading" dataKey="id" responsiveLayout="scroll" [expandedRowKeys]="expandedRows">
+                <p-table [value]="ordersList" [loading]="loading" dataKey="id" responsiveLayout="scroll">
                     <ng-template pTemplate="header">
                         <tr>
-                            <th style="width: 3rem"></th>
-                            <th pSortableColumn="orderNumber">N° Commande <p-sortIcon field="orderNumber"></p-sortIcon></th>
+                            <th pSortableColumn="orderNumber">Order Number <p-sortIcon field="orderNumber"></p-sortIcon></th>
                             <th>Date</th>
                             <th>Client</th>
                             <th>Instructions</th>
-                            <th>Nombre d'articles</th>
+                            <th>Number of items</th>
                             <th>Actions</th>
                         </tr>
                     </ng-template>
-                    <ng-template pTemplate="body" let-order let-expanded="expanded">
+                    <ng-template pTemplate="body" let-order>
                         <tr>
-                            <td>
-                                <button type="button" pButton pRipple [pRowToggler]="order" class="p-button-text p-button-rounded p-button-plain" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></button>
-                            </td>
                             <td class="font-medium">{{ order.orderNumber }}</td>
                             <td>{{ order.createdDate | date:'short' }}</td>
                             <td>{{ order.firstName }} {{ order.lastName }}</td>
@@ -83,66 +81,77 @@ interface Order {
                             </td>
                             <td>{{ order.items?.length || 0 }} article(s)</td>
                             <td>
-                                <button *ngIf="order.status === 'InPreparation'"
-                                        pButton pRipple label="Terminer la préparation" icon="pi pi-check" severity="success"
-                                        (click)="completePrep(order)"></button>
+                                <div class="flex gap-2">
+                                    <button pButton pRipple icon="pi pi-eye" [rounded]="true" [text]="true" severity="info"
+                                            (click)="viewOrderDetails(order)" pTooltip="View Details" tooltipPosition="bottom"></button>
+
+                                    <button *ngIf="order.status === 'InPreparation'"
+                                            pButton pRipple icon="pi pi-verified" [rounded]="true" [text]="true" severity="success"
+                                            (click)="completePrep(order)" pTooltip="Complete Preparation" tooltipPosition="bottom"></button>
+                                </div>
                                 
-                                <p-tag *ngIf="order.status === 'Prepared'" severity="success" value="Préparée" icon="pi pi-check-circle"></p-tag>
+                                <p-tag *ngIf="order.status === 'Prepared'" severity="success" value="Prepared" icon="pi pi-check-circle"></p-tag>
                             </td>
                         </tr>
                     </ng-template>
 
-                    <!-- Expanded Row content: Show products and locations -->
-                    <ng-template pTemplate="rowexpansion" let-order>
-                        <tr>
-                            <td colspan="7">
-                                <div class="p-3">
-                                    <h4 class="text-lg font-medium mb-3">Détails de la Commande</h4>
-                                    <p-table [value]="order.items" dataKey="productId">
-                                        <ng-template pTemplate="header">
-                                            <tr>
-                                                <th>Produit</th>
-                                                <th>Quantité</th>
-                                                <th>Emplacement (Entrepôt)</th>
-                                            </tr>
-                                        </ng-template>
-                                        <ng-template pTemplate="body" let-item>
-                                            <tr>
-                                                <td class="font-medium">{{ item.productName }}</td>
-                                                <td><p-tag [value]="item.quantity.toString()" severity="info"></p-tag></td>
-                                                <td>
-                                                    <div class="flex align-items-center gap-2">
-                                                        <i class="pi pi-map-marker text-blue-500"></i>
-                                                        <span class="font-semibold">{{ item.warehouseAddress || 'Emplacement inconnu' }}</span>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </ng-template>
-                                        <ng-template pTemplate="emptymessage">
-                                            <tr>
-                                                <td colspan="3">Aucun article trouvé.</td>
-                                            </tr>
-                                        </ng-template>
-                                    </p-table>
-                                </div>
-                            </td>
-                        </tr>
-                    </ng-template>
-                    
                     <ng-template pTemplate="emptymessage">
                         <tr>
-                            <td colspan="7" class="text-center py-6 text-gray-500">Aucune commande trouvée.</td>
+                            <td colspan="6" class="text-center py-6 text-gray-500">No orders found.</td>
                         </tr>
                     </ng-template>
                 </p-table>
             </ng-template>
+
+            <!-- ORDER DETAILS DIALOG -->
+            <p-dialog [(visible)]="orderDetailsDialog" [style]="{width: '700px'}" header="Order Details" [modal]="true" class="p-fluid">
+                <ng-template pTemplate="content">
+                    <div *ngIf="selectedOrderDetails">
+                        <div class="mb-4 bg-blue-50 p-3 rounded">
+                            <p class="m-0"><span class="font-bold">Client:</span> {{ selectedOrderDetails.firstName }} {{ selectedOrderDetails.lastName }}</p>
+                        </div>
+                        
+                        <h4 class="text-lg font-medium mb-3">Products to Prepare</h4>
+                        <p-table [value]="selectedOrderDetails.items">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Location</th>
+                                    <th>Locate</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-item>
+                                <tr>
+                                    <td class="font-medium">{{ item.productName }}</td>
+                                    <td><p-tag [value]="item.quantity.toString()" severity="info"></p-tag></td>
+                                    <td>
+                                        <div class="flex align-items-center gap-2">
+                                            <i class="pi pi-map-marker text-blue-500"></i>
+                                            <span class="font-semibold">{{ item.warehouseAddress || 'Unknown Location' }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button pButton pRipple icon="pi pi-search" class="p-button-rounded p-button-info p-button-outlined" 
+                                                (click)="triggerLED(item)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></button>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </ng-template>
+                <ng-template pTemplate="footer">
+                    <button pButton pRipple label="Close" icon="pi pi-times" class="p-button-text" (click)="orderDetailsDialog = false"></button>
+                </ng-template>
+            </p-dialog>
         </div>
     `
 })
 export class HubAgentOrders implements OnInit {
     orders: Order[] = [];
     loading: boolean = true;
-    expandedRows: { [key: string]: boolean } = {};
+    orderDetailsDialog: boolean = false;
+    selectedOrderDetails: Order | null = null;
     
     private orderService = inject(OrderService);
     private messageService = inject(MessageService);
@@ -159,7 +168,7 @@ export class HubAgentOrders implements OnInit {
                 this.loading = false;
             },
             error: () => {
-                this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Impossible de charger vos commandes' });
+                this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load your orders' });
                 this.loading = false;
             }
         });
@@ -173,16 +182,32 @@ export class HubAgentOrders implements OnInit {
         return this.orders.filter(o => o.status === 'Prepared');
     }
 
+    viewOrderDetails(order: Order) {
+        this.selectedOrderDetails = order;
+        this.orderDetailsDialog = true;
+    }
+
     completePrep(order: Order) {
         if (!order.id) return;
         this.orderService.completePreparation(order.id).subscribe({
             next: () => {
-                this.messageService.add({ severity: 'success', summary: 'Terminé', detail: 'Commande marquée comme préparée', life: 3000 });
+                this.messageService.add({ severity: 'success', summary: 'Done', detail: 'Order marked as prepared', life: 3000 });
                 this.loadMyOrders();
             },
             error: () => {
-                this.messageService.add({ severity: 'error', summary: 'Erreur', detail: 'Échec de la validation de la commande' });
+                this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to complete order preparation' });
             }
+        });
+    }
+
+    triggerLED(item: OrderItem) {
+        const address = item.warehouseAddress || 'Unknown Location';
+        console.log(`[LED] Signal sent to turn on LED at warehouse address: ${address}`);
+        this.messageService.add({
+            severity: 'info',
+            summary: 'LED Activated',
+            detail: `Product location (${address}) is highlighted.`,
+            life: 3000
         });
     }
 }

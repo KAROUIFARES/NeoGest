@@ -9,6 +9,8 @@ using NeGesto.UserOrchestration.Entites;
 using NeoGest.User.UserOrchestration.Repository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
+using System.Net.Http;
+using Microsoft.Extensions.Configuration;
 
 namespace NeoGest.UserOrchestration.Controller
 {
@@ -18,11 +20,18 @@ namespace NeoGest.UserOrchestration.Controller
     {
         private readonly IUserOrchestrationRepository _repository;
         private readonly ILogger<UserController> _logger;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
-        public UserController(IUserOrchestrationRepository repository, ILogger<UserController> logger)
+        public UserController(IUserOrchestrationRepository repository, 
+                              ILogger<UserController> logger,
+                              IHttpClientFactory httpClientFactory,
+                              IConfiguration configuration)
         {
             _repository = repository;
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         // ╔══════════════════════════════════════════════════════╗
@@ -178,6 +187,45 @@ namespace NeoGest.UserOrchestration.Controller
         {
             var response = await _repository.ToggleRoleStatusAsync(roleName, isEnabled);
             return response.Status ? Ok(response) : BadRequest(response);
+        }
+
+        // ╔══════════════════════════════════════════════════════╗
+        //  5. SGP READER PROXY (Lecteur RFID ESP32)
+        // ╚══════════════════════════════════════════════════════╝
+
+        [HttpGet("sgp/mode/assign")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> SgpAssignMode([FromQuery] Guid userId)
+        {
+            var readerIp = _configuration["SgpSettings:ReaderIp"];
+            if (string.IsNullOrEmpty(readerIp))
+            {
+                _logger.LogWarning("SGP Reader IP non configurée dans appsettings.json");
+                return StatusCode(500, new { Message = "SGP Reader IP is not configured on server." });
+            }
+
+            var url = $"{readerIp.TrimEnd('/')}/mode/assign?userId={userId}";
+            _logger.LogInformation("Proxying SGP Assign Mode request to: {Url}", url);
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(5);
+                var response = await client.GetAsync(url);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    return Ok(new { Message = content, Status = true });
+                }
+
+                return StatusCode((int)response.StatusCode, new { Message = "Le lecteur SGP a répondu avec une erreur.", Status = false });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erreur de communication avec le lecteur SGP à l'adresse {Url}", url);
+                return StatusCode(503, new { Message = "Could not communicate with the SGP reader (Server-side timeout or unreachable).", Status = false });
+            }
         }
     }
 }

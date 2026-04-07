@@ -42,7 +42,8 @@ namespace NeoGest.ProductService.Services
                 EntryDate = productDto.EntryDate,
                 ManufacturingDate = productDto.ManufacturingDate,
                 ExpiryDate = productDto.ExpiryDate,
-                WarehouseAddress = productDto.WarehouseAddress
+                WarehouseAddress = productDto.WarehouseAddress,
+                ReorderQuantity = productDto.ReorderQuantity
             };
 
             await _repository.CreateAsync(product);
@@ -69,6 +70,7 @@ namespace NeoGest.ProductService.Services
             existingProduct.ManufacturingDate = productDto.ManufacturingDate;
             existingProduct.ExpiryDate = productDto.ExpiryDate;
             existingProduct.WarehouseAddress = productDto.WarehouseAddress;
+            existingProduct.ReorderQuantity = productDto.ReorderQuantity;
 
             await _repository.UpdateAsync(existingProduct);
 
@@ -95,7 +97,8 @@ namespace NeoGest.ProductService.Services
                 product.EntryDate,
                 product.ManufacturingDate,
                 product.ExpiryDate,
-                product.WarehouseAddress
+                product.WarehouseAddress,
+                product.ReorderQuantity
             );
         }
     }
