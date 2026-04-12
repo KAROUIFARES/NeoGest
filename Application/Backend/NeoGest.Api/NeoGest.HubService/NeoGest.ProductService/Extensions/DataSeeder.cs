@@ -27,5 +27,24 @@ namespace NeoGest.ProductService.Extensions
 
             await repository.CreateAsync(product);
         }
+
+        public static async Task SeedSLPsAsync(IServiceProvider serviceProvider)
+        {
+            var repository = serviceProvider.GetRequiredService<IRepository<SLPEntity>>();
+            
+            var existingSlps = await repository.GetAllAsync();
+            if (existingSlps.Any()) return;
+
+            var slps = new List<SLPEntity>
+            {
+                new SLPEntity { Id = Guid.NewGuid(), Name = "Rayon A - Zone 1", IpAddress = "192.168.1.50", TotalPins = 16, IsActive = true },
+                new SLPEntity { Id = Guid.NewGuid(), Name = "Rayon B - Zone 2", IpAddress = "192.168.1.51", TotalPins = 16, IsActive = false },
+                new SLPEntity { Id = Guid.NewGuid(), Name = "Zone Expédition", IpAddress = "192.168.43.158", TotalPins = 16, IsActive = true }
+            };
+
+            foreach (var slp in slps) {
+                await repository.CreateAsync(slp);
+            }
+        }
     }
 }

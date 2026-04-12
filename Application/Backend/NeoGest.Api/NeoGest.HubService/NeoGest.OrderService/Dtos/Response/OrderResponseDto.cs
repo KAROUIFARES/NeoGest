@@ -20,6 +20,8 @@ namespace NeoGest.OrderService.Dtos.Response
         string ProductName,
         decimal UnitPrice,
         int Quantity,
-        string WarehouseAddress = ""
+        string WarehouseAddress = "",
+        string? SlpIp = null,
+        int? SlpPin = null
     );
 }

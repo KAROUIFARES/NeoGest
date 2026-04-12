@@ -31,5 +31,9 @@ namespace NeoGest.ProductService.Dtos.Request
 
         [Range(0, int.MaxValue, ErrorMessage = "Le seuil de réapprovisionnement doit être positif.")]
         public int ReorderQuantity { get; set; }
+
+        public string? SlpIp { get; set; }
+
+        public int? SlpPin { get; set; }
     }
 }

@@ -12,14 +12,43 @@ namespace NeoGest.ProductService.Controller
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Admin,ManagerEntrepot,HubManager")]
+    [Authorize(Roles = "Admin,ManagerEntrepot,HubManager,HubAgent")]
     public class ProductController : ControllerBase
     {
         private readonly IProductService _productService;
+        private readonly HttpClient _httpClient;
 
-        public ProductController(IProductService productService)
+        public ProductController(IProductService productService, IHttpClientFactory httpClientFactory)
         {
             _productService = productService;
+            _httpClient = httpClientFactory.CreateClient();
+        }
+
+        [HttpPost("{id}/locate")]
+        public async Task<IActionResult> LocateAsync(Guid id)
+        {
+            var product = await _productService.GetByIdAsync(id);
+            if (product == null) return NotFound();
+
+            if (string.IsNullOrEmpty(product.SlpIp) || !product.SlpPin.HasValue)
+            {
+                return BadRequest("Ce produit n'a pas de localisation SLP configurée.");
+            }
+
+            try
+            {
+                // Appel direct à l'ESP32
+                var response = await _httpClient.GetAsync($"http://{product.SlpIp}/locate?pin={product.SlpPin}");
+                if (response.IsSuccessStatusCode)
+                {
+                    return Ok(new { message = "Localisation activée avec succès." });
+                }
+                return StatusCode((int)response.StatusCode, "L'ESP32 a retourné une erreur.");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erreur de communication avec l'ESP32 : {ex.Message}");
+            }
         }
 
         [HttpGet]

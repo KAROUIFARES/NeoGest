@@ -13,8 +13,11 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { TabsModule } from 'primeng/tabs';
+import { SelectModule } from 'primeng/select';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { RealProductService, Product, ProductRequest } from '../service/real-product.service';
+import { SLPService, SLP } from '../service/slp.service';
+import { inject } from '@angular/core';
 
 @Component({
     selector: 'app-productmanag',
@@ -33,7 +36,8 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
         ConfirmDialogModule,
         TooltipModule,
         TabsModule,
-        TagModule
+        TagModule,
+        SelectModule
     ],
     providers: [MessageService, ConfirmationService],
     template: `
@@ -96,8 +100,16 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
                                     <td>{{ product.warehouseAddress }}</td>
                                     <td>
                                         <div class="flex gap-2 align-items-center">
-                                            <p-button icon="pi pi-eye" [rounded]="true" [outlined]="true" [rounded]="true" [text]="true" severity="info" (onClick)="triggerLED(product)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></p-button>
-                                            <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" [rounded]="true" [text]="true" severity="success" (onClick)="editProduct(product)" pTooltip="edit product" tooltipPosition="bottom"></p-button>
+                                            <p-button 
+                                                [label]="locationTimers[product.id] > 0 ? locationTimers[product.id] + 's' : ''"
+                                                [icon]="locationTimers[product.id] > 0 ? '' : 'pi pi-eye'" 
+                                                [rounded]="true" [outlined]="true" [text]="true" 
+                                                [severity]="locationTimers[product.id] > 0 ? 'warn' : 'info'" 
+                                                [disabled]="locationTimers[product.id] > 0"
+                                                (onClick)="triggerLED(product)" 
+                                                pTooltip="Locate in warehouse" tooltipPosition="bottom">
+                                            </p-button>
+                                            <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" [text]="true" severity="success" (onClick)="editProduct(product)" pTooltip="edit product" tooltipPosition="bottom"></p-button>
                                         </div>
                                     </td>
                                 </tr>
@@ -108,63 +120,113 @@ import { RealProductService, Product, ProductRequest } from '../service/real-pro
             </div>
         </div>
 
-            <p-dialog [(visible)]="productDialog" [style]="{ width: '600px' }" header="Product Details" [modal]="true" styleClass="p-fluid">
+            <p-dialog [(visible)]="productDialog" [style]="{ width: '750px' }" header="Détails du Produit" [modal]="true" [draggable]="false" [resizable]="false" styleClass="p-fluid rounded-xl shadow-2xl">
                 <ng-template pTemplate="content">
-                    <div class="flex flex-col gap-3">
-                        <div class="flex flex-col gap-2">
-                            <label for="name" class="font-bold">Product Name <span class="text-red-500">*</span></label>
-                            <input type="text" pInputText id="name" [(ngModel)]="product.name" placeholder="e.g. RFID Sensor" required autofocus />
-                            <small class="p-error block" *ngIf="submitted && !product.name">Name is required.</small>
-                        </div>
-                        <div class="flex flex-col gap-2">
-                            <label for="description" class="font-bold">Description</label>
-                            <textarea id="description" pInputTextarea [(ngModel)]="product.description" placeholder="Short product description..." rows="3"></textarea>
-                        </div>
-
-                        <div class="flex gap-3">
-                            <div class="flex flex-col gap-2 w-full">
-                                <label for="price" class="font-bold">Unit Price</label>
-                                <p-inputNumber id="price" [(ngModel)]="product.price" mode="currency" currency="TND" locale="en-US" placeholder="0.00"></p-inputNumber>
+                    <div class="flex flex-col gap-8 mt-4 px-2">
+                        
+                        <!-- Section: Informations Générales -->
+                        <div class="section-group">
+                            <div class="flex items-center gap-3 mb-4 border-b pb-2">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                    <i class="pi pi-box text-blue-600"></i>
+                                </div>
+                                <span class="font-bold text-gray-800 uppercase tracking-widest text-xs">Informations Générales</span>
                             </div>
-                            <div class="flex flex-col gap-2 w-full">
-                                <label for="quantity" class="font-bold">Stock Quantity <span class="text-red-500">*</span></label>
-                                <p-inputNumber id="quantity" [(ngModel)]="product.quantity" placeholder="0" [showButtons]="true"></p-inputNumber>
-                            </div>
-                            <div class="flex flex-col gap-2 w-full">
-                                <label for="reorderQuantity" class="font-bold">Reorder Threshold <span class="text-red-500">*</span></label>
-                                <p-inputNumber id="reorderQuantity" [(ngModel)]="product.reorderQuantity" placeholder="0" [showButtons]="true" pTooltip="Quantité minimale avant alerte"></p-inputNumber>
+                            <div class="flex flex-col gap-4">
+                                <div class="field">
+                                    <label for="name" class="font-bold text-sm text-gray-600 mb-1 block">Nom du Produit</label>
+                                    <input type="text" pInputText id="name" [(ngModel)]="product.name" placeholder="Ex: Capteur Optique Industriel" class="p-inputtext-lg" required />
+                                    <small class="text-red-500 block mt-1" *ngIf="submitted && !product.name">Le nom est obligatoire.</small>
+                                </div>
+                                <div class="field">
+                                    <label for="description" class="font-bold text-sm text-gray-600 mb-1 block">Description détaillée</label>
+                                    <textarea id="description" pInputTextarea [(ngModel)]="product.description" placeholder="Saisissez les caractéristiques du produit..." rows="3" class="w-full"></textarea>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="flex flex-col gap-2">
-                            <label for="warehouseAddress" class="font-bold">Warehouse Address <span class="text-red-500">*</span></label>
-                            <span class="p-input-icon-left w-full">
-                                <i class="pi pi-map-marker"></i>
-                                <input type="text" pInputText id="warehouseAddress" [(ngModel)]="product.warehouseAddress" placeholder="e.g. Row A, Shelf 3" class="w-full" required />
-                            </span>
-                            <small class="p-error block" *ngIf="submitted && !product.warehouseAddress">Address is required.</small>
+                        <!-- Section: Stock & Prix -->
+                        <div class="section-group">
+                            <div class="flex items-center gap-3 mb-4 border-b pb-2">
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i class="pi pi-chart-bar text-green-600"></i>
+                                </div>
+                                <span class="font-bold text-gray-800 uppercase tracking-widest text-xs">Stock & Tarification</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-6">
+                                <div class="field">
+                                    <label for="price" class="font-bold text-sm text-gray-600 mb-1 block">Prix Unitaire</label>
+                                    <p-inputNumber id="price" [(ngModel)]="product.price" mode="currency" currency="TND" locale="en-TN" placeholder="0.00 DT"></p-inputNumber>
+                                </div>
+                                <div class="field">
+                                    <label for="quantity" class="font-bold text-sm text-gray-600 mb-1 block">Qté en Stock</label>
+                                    <p-inputNumber id="quantity" [(ngModel)]="product.quantity" [showButtons]="true" [min]="0" placeholder="0"></p-inputNumber>
+                                </div>
+                                <div class="field">
+                                    <label for="reorderQuantity" class="font-bold text-sm text-gray-600 mb-1 block">Seuil d'Alerte</label>
+                                    <p-inputNumber id="reorderQuantity" [(ngModel)]="product.reorderQuantity" [showButtons]="true" [min]="0" placeholder="0"></p-inputNumber>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="flex gap-3 mt-2">
-                            <div class="flex flex-col gap-2 w-full">
-                                <label for="manufacturingDate" class="font-bold text-sm">Manufacturing</label>
-                                <p-datepicker id="manufacturingDate" [(ngModel)]="manufacturingDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" class="w-full"></p-datepicker>
+                        <!-- Section: Localisation SLP -->
+                        <div class="section-group p-5 bg-gradient-to-br from-indigo-50/50 to-blue-50/50 rounded-2xl border border-blue-100/50 shadow-sm">
+                            <div class="flex items-center justify-between mb-5 border-b border-blue-100 pb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-indigo-200 shadow-lg">
+                                        <i class="pi pi-map-marker text-white text-sm"></i>
+                                    </div>
+                                    <span class="font-bold text-indigo-900 uppercase tracking-widest text-xs">Localisation Intelligente (SLP)</span>
+                                </div>
+                                <div *ngIf="product.slpIp" class="flex items-center gap-2 bg-white px-3 py-1 rounded-full border border-indigo-100 shadow-sm">
+                                    <i class="pi pi-wifi text-indigo-500 text-xs"></i>
+                                    <code class="text-[11px] font-bold text-indigo-600">{{product.slpIp}}</code>
+                                </div>
                             </div>
-                            <div class="flex flex-col gap-2 w-full">
-                                <label for="entryDate" class="font-bold text-sm">Entry Date</label>
-                                <p-datepicker id="entryDate" [(ngModel)]="entryDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" class="w-full"></p-datepicker>
+                            
+                            <div class="grid grid-cols-12 gap-6">
+                                <div class="col-span-8">
+                                    <label class="font-bold text-xs text-indigo-400 mb-1 block uppercase">Module SLP Sélectionné</label>
+                                    <p-select [options]="slpList" [(ngModel)]="product.slpIp" optionLabel="name" optionValue="ipAddress" (onChange)="onSlpChange($event.value)" placeholder="Choisir un module actif..." class="w-full shadow-sm"></p-select>
+                                </div>
+                                <div class="col-span-4">
+                                    <label class="font-bold text-xs text-indigo-400 mb-1 block uppercase">Pin LED (0-15)</label>
+                                    <p-select [options]="availablePins" [(ngModel)]="product.slpPin" placeholder="Pin" [disabled]="!product.slpIp" class="w-full shadow-sm"></p-select>
+                                </div>
                             </div>
-                            <div class="flex flex-col gap-2 w-full">
-                                <label for="expiryDate" class="font-bold text-sm">Expiry Date</label>
-                                <p-datepicker id="expiryDate" [(ngModel)]="expiryDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" class="w-full"></p-datepicker>
+                        </div>
+
+                        <!-- Section: Suivi des Dates -->
+                        <div class="section-group mb-4">
+                            <div class="flex items-center gap-3 mb-4 border-b pb-2">
+                                <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
+                                    <i class="pi pi-calendar text-orange-600"></i>
+                                </div>
+                                <span class="font-bold text-gray-800 uppercase tracking-widest text-xs">Suivi Logistique</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-6">
+                                <div class="field">
+                                    <label class="text-[11px] font-bold text-gray-500 mb-1 block">FABRICATION</label>
+                                    <p-datepicker [(ngModel)]="manufacturingDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA"></p-datepicker>
+                                </div>
+                                <div class="field">
+                                    <label class="text-[11px] font-bold text-gray-500 mb-1 block">ENTRÉE STOCK</label>
+                                    <p-datepicker [(ngModel)]="entryDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA"></p-datepicker>
+                                </div>
+                                <div class="field">
+                                    <label class="text-[11px] font-bold text-gray-500 mb-1 block">EXPIRATION</label>
+                                    <p-datepicker [(ngModel)]="expiryDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="JJ/MM/AAAA"></p-datepicker>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </ng-template>
 
                 <ng-template pTemplate="footer">
-                    <p-button label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="hideDialog()"></p-button>
-                    <p-button label="Save" icon="pi pi-check" [text]="true" severity="success" (onClick)="saveProduct()"></p-button>
+                    <div class="flex justify-end items-center gap-3 p-4 bg-gray-50 rounded-b-xl border-t">
+                        <p-button label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="hideDialog()" class="px-2"></p-button>
+                        <p-button label="Save Product" icon="pi pi-check" severity="success" (onClick)="saveProduct()" [raised]="true" class="px-4"></p-button>
+                    </div>
                 </ng-template>
             </p-dialog>
 
@@ -182,6 +244,12 @@ export class ProductManag implements OnInit {
     entryDate: Date | null = null;
     expiryDate: Date | null = null;
 
+    slpList: SLP[] = [];
+    availablePins: number[] = [];
+    locationTimers: { [key: string]: number } = {};
+
+    private slpService = inject(SLPService);
+
     constructor(private productService: RealProductService, private messageService: MessageService, private confirmationService: ConfirmationService) { }
 
     /**
@@ -189,6 +257,24 @@ export class ProductManag implements OnInit {
      */
     ngOnInit() {
         this.loadProducts();
+        this.loadSLPs();
+    }
+
+    loadSLPs() {
+        this.slpService.getSLPs().subscribe(data => this.slpList = data);
+    }
+
+    onSlpChange(ip: string) {
+        if (ip) {
+            this.slpService.getAvailablePins(ip).subscribe(data => {
+                this.availablePins = data;
+                // Si on édite et que le pin actuel n'est pas dans la liste (ce qui est normal car il est utilisé), on l'ajoute
+                if (this.product.slpPin !== undefined && this.product.slpIp === ip && !this.availablePins.includes(this.product.slpPin)) {
+                    this.availablePins.push(this.product.slpPin);
+                    this.availablePins.sort((a, b) => a - b);
+                }
+            });
+        }
     }
 
     /**
@@ -233,6 +319,7 @@ export class ProductManag implements OnInit {
         this.manufacturingDate = null;
         this.entryDate = new Date();
         this.expiryDate = null;
+        this.availablePins = [];
         this.submitted = false;
         this.productDialog = true;
     }
@@ -246,6 +333,9 @@ export class ProductManag implements OnInit {
         this.manufacturingDate = new Date(product.manufacturingDate);
         this.entryDate = new Date(product.entryDate);
         this.expiryDate = new Date(product.expiryDate);
+        if (this.product.slpIp) {
+            this.onSlpChange(this.product.slpIp);
+        }
         this.productDialog = true;
     }
 
@@ -291,10 +381,12 @@ export class ProductManag implements OnInit {
                 price: this.product.price || 0,
                 quantity: this.product.quantity || 0,
                 reorderQuantity: this.product.reorderQuantity || 0,
-                warehouseAddress: this.product.warehouseAddress || '',
+                warehouseAddress: this.slpList.find(s => s.ipAddress === this.product.slpIp)?.name + ` (Pin ${this.product.slpPin})` || 'Non assigné',
                 manufacturingDate: this.manufacturingDate?.toISOString() || new Date().toISOString(),
                 entryDate: this.entryDate?.toISOString() || new Date().toISOString(),
-                expiryDate: this.expiryDate?.toISOString() || new Date().toISOString()
+                expiryDate: this.expiryDate?.toISOString() || new Date().toISOString(),
+                slpIp: this.product.slpIp,
+                slpPin: this.product.slpPin
             };
 
             if (this.product.id) {
@@ -326,13 +418,40 @@ export class ProductManag implements OnInit {
      * @param product The targeted product whose physical location will light up
      */
     triggerLED(product: Product) {
-        console.log(`[LED] Signal sent to turn on LED at warehouse address: ${product.warehouseAddress}`);
-        this.messageService.add({
-            severity: 'info',
-            summary: 'LED Activated',
-            detail: `Product location (${product.warehouseAddress}) is highlighted.`,
-            life: 3000
+        // Start showing 'Working...' or similar if needed, but here we just wait for confirmation
+        this.productService.locateProduct(product.id).subscribe({
+            next: () => {
+                // Success: Hardware is now active (or just about to be)
+                this.messageService.add({
+                    severity: 'info',
+                    summary: 'LED Activée',
+                    detail: `Localisation de ${product.name} active.`,
+                    life: 2000
+                });
+
+                // Start countdown precisely after receiving the response
+                // We use 10s to match the firmware DISPLAY_DURATION
+                this.locationTimers[product.id] = 10;
+                
+                const interval = setInterval(() => {
+                    if (this.locationTimers[product.id] > 0) {
+                        this.locationTimers[product.id]--;
+                    }
+                    
+                    if (this.locationTimers[product.id] <= 0) {
+                        clearInterval(interval);
+                        delete this.locationTimers[product.id];
+                    }
+                }, 1000);
+            },
+            error: (err) => {
+                this.messageService.add({
+                    severity: 'error',
+                    summary: 'Erreur',
+                    detail: 'Le module SLP est injoignable ou non configuré.',
+                    life: 3000
+                });
+            }
         });
-        // API call to actual hardware can be implemented here later
     }
 }

@@ -3030,11 +3030,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
+      "projectUniqueName": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
       "projectName": "NeoGest.UserOrchestration",
-      "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
+      "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\NeoGest.UserOrchestration.csproj",
       "packagesPath": "C:\\Users\\Fares\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\obj\\",
+      "outputPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\application\\Backend\\NeoGest.Api\\NeoGest.UserOrchestration\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Fares\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -3049,8 +3049,8 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj": {
-              "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\Application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj"
+            "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj": {
+              "projectPath": "C:\\Users\\Fares\\Documents\\FARES\\Ingénieurie Technologies avancées\\2eme\\PFAII\\NeoGest\\application\\Backend\\NeoGest.Common\\NeoGest.Common.csproj"
             }
           }
         }

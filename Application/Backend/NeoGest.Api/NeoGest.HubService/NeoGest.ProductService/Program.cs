@@ -17,7 +17,8 @@ var serviceSettings = builder.Configuration.GetSection(nameof(ServiceSettings)).
 
 // ── 2. MONGODB ───────────────────────────────────────────────────
 builder.Services.AddMongo(builder.Configuration)
-                .AddMongoRepository<ProductEntity>("products");
+                .AddMongoRepository<ProductEntity>("products")
+                .AddMongoRepository<SLPEntity>("slps");
 
 // ── 3. SERVICES APPLICATIFS ──────────────────────────────────────
 builder.Services.AddScoped<IProductService, NeoGest.ProductService.Services.ProductService>();
@@ -30,6 +31,8 @@ builder.Services.AddControllers(options =>
 {
     options.SuppressAsyncSuffixInActionNames = false;
 });
+
+builder.Services.AddHttpClient();
 
 // ── SECURITY HARDENING ───────────────────────────────────────────
 builder.Services.AddNeoGestSecurity();
@@ -149,6 +152,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         await NeoGest.ProductService.Extensions.DataSeeder.SeedProductsAsync(services);
+        await NeoGest.ProductService.Extensions.DataSeeder.SeedSLPsAsync(services);
     }
     catch (Exception ex)
     {

@@ -8,6 +8,6 @@ build_property.PlatformNeutralAssembly =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = NeoGest.Common
-build_property.ProjectDir = C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\Application\Backend\NeoGest.Common\
+build_property.ProjectDir = C:\Users\Fares\Documents\FARES\Ingénieurie Technologies avancées\2eme\PFAII\NeoGest\application\Backend\NeoGest.Common\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 

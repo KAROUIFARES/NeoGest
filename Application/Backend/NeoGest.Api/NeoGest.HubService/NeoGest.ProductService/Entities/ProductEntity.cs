@@ -41,5 +41,15 @@ namespace NeoGest.ProductService.Entities
         /// Seuil critique de réapprovisionnement.
         /// </summary>
         public int ReorderQuantity { get; set; }
+
+        /// <summary>
+        /// Adresse IP de la carte SLP associée.
+        /// </summary>
+        public string? SlpIp { get; set; }
+
+        /// <summary>
+        /// Numéro du pin (0-15) utilisé pour ce produit.
+        /// </summary>
+        public int? SlpPin { get; set; }
     }
 }

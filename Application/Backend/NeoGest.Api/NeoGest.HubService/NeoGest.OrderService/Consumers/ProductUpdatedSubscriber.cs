@@ -26,6 +26,8 @@ namespace NeoGest.OrderService.Consumers
                 product.Price = message.Price;
                 product.AvailableQuantity = message.Quantity;
                 product.WarehouseAddress = message.WarehouseAddress;
+                product.SlpIp = message.SlpIp;
+                product.SlpPin = message.SlpPin;
                 await _repository.UpdateAsync(product);
             }
             else
@@ -37,7 +39,9 @@ namespace NeoGest.OrderService.Consumers
                     Description = message.Description,
                     Price = message.Price,
                     AvailableQuantity = message.Quantity,
-                    WarehouseAddress = message.WarehouseAddress
+                    WarehouseAddress = message.WarehouseAddress,
+                    SlpIp = message.SlpIp,
+                    SlpPin = message.SlpPin
                 };
                 await _repository.CreateAsync(product);
             }

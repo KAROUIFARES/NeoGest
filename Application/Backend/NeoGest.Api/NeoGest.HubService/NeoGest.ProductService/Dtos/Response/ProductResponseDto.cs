@@ -10,6 +10,8 @@ namespace NeoGest.ProductService.Dtos.Response
         DateTimeOffset ManufacturingDate,
         DateTimeOffset ExpiryDate,
         string WarehouseAddress,
-        int ReorderQuantity
+        int ReorderQuantity,
+        string? SlpIp = null,
+        int? SlpPin = null
     );
 }

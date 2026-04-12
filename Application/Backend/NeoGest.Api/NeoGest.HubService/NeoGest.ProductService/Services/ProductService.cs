@@ -43,13 +43,15 @@ namespace NeoGest.ProductService.Services
                 ManufacturingDate = productDto.ManufacturingDate,
                 ExpiryDate = productDto.ExpiryDate,
                 WarehouseAddress = productDto.WarehouseAddress,
-                ReorderQuantity = productDto.ReorderQuantity
+                ReorderQuantity = productDto.ReorderQuantity,
+                SlpIp = productDto.SlpIp,
+                SlpPin = productDto.SlpPin
             };
 
             await _repository.CreateAsync(product);
 
             // Publish Event
-            await _publishEndpoint.Publish(new ProductCreated(product.Id, product.Name, product.Description, product.Price, product.Quantity, product.WarehouseAddress));
+            await _publishEndpoint.Publish(new ProductCreated(product.Id, product.Name, product.Description, product.Price, product.Quantity, product.WarehouseAddress, product.SlpIp, product.SlpPin));
 
             return MapToResponseDto(product);
         }
@@ -71,11 +73,13 @@ namespace NeoGest.ProductService.Services
             existingProduct.ExpiryDate = productDto.ExpiryDate;
             existingProduct.WarehouseAddress = productDto.WarehouseAddress;
             existingProduct.ReorderQuantity = productDto.ReorderQuantity;
+            existingProduct.SlpIp = productDto.SlpIp;
+            existingProduct.SlpPin = productDto.SlpPin;
 
             await _repository.UpdateAsync(existingProduct);
 
             // Publish Event
-            await _publishEndpoint.Publish(new ProductUpdated(existingProduct.Id, existingProduct.Name, existingProduct.Description, existingProduct.Price, existingProduct.Quantity, existingProduct.WarehouseAddress));
+            await _publishEndpoint.Publish(new ProductUpdated(existingProduct.Id, existingProduct.Name, existingProduct.Description, existingProduct.Price, existingProduct.Quantity, existingProduct.WarehouseAddress, existingProduct.SlpIp, existingProduct.SlpPin));
         }
 
         public async Task DeleteAsync(Guid id)
@@ -98,7 +102,9 @@ namespace NeoGest.ProductService.Services
                 product.ManufacturingDate,
                 product.ExpiryDate,
                 product.WarehouseAddress,
-                product.ReorderQuantity
+                product.ReorderQuantity,
+                product.SlpIp,
+                product.SlpPin
             );
         }
     }

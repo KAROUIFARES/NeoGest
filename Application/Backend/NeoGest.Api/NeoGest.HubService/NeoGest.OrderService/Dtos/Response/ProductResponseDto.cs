@@ -5,6 +5,9 @@ namespace NeoGest.OrderService.Dtos.Response
         string Name,
         string Description,
         decimal Price,
-        int AvailableQuantity
+        int AvailableQuantity,
+        string WarehouseAddress,
+        string? SlpIp,
+        int? SlpPin
     );
 }

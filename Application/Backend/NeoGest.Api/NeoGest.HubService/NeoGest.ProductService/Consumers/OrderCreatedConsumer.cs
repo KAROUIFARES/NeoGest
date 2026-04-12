@@ -35,7 +35,9 @@ namespace NeoGest.ProductService.Consumers
                         product.Description, 
                         product.Price, 
                         product.Quantity,
-                        product.WarehouseAddress));
+                        product.WarehouseAddress,
+                        product.SlpIp,
+                        product.SlpPin));
                 }
             }
         }

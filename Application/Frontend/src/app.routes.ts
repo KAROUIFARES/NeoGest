@@ -59,6 +59,12 @@ export const appRoutes: Routes = [
                 canActivate: [roleGuard],
                 data: { roles: ['HubAgent'] }
             },
+            {
+                path: 'slp',
+                loadComponent: () => import('./app/pages/HubManager/slp-manag').then((m) => m.SlpManag),
+                canActivate: [roleGuard],
+                data: { roles: ['HubManager'] }
+            },
             { path: 'myprofile', component: UserProfile },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },

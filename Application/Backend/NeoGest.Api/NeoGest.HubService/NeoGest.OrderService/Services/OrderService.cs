@@ -48,7 +48,10 @@ namespace NeoGest.OrderService.Services
                 p.Name,
                 p.Description,
                 p.Price,
-                p.AvailableQuantity
+                p.AvailableQuantity,
+                p.WarehouseAddress,
+                p.SlpIp,
+                p.SlpPin
             )).ToList();
         }
 
@@ -182,7 +185,9 @@ namespace NeoGest.OrderService.Services
                     item.ProductName, 
                     item.UnitPrice, 
                     item.Quantity, 
-                    product?.WarehouseAddress ?? "Inconnu"
+                    product?.WarehouseAddress ?? "Inconnu",
+                    product?.SlpIp,
+                    product?.SlpPin
                 ));
             }
 

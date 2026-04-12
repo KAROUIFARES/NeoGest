@@ -13,6 +13,7 @@ import { TabsModule } from 'primeng/tabs';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.service';
+import { RealProductService } from '../service/real-product.service';
 
 @Component({
     selector: 'app-orders',
@@ -99,7 +100,7 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
                                     </td>
                                     <td>
                                         <div class="flex gap-2">
-                                            <button pButton pRipple icon="pi pi-eye" [rounded]="true" [text]="true" severity="info"
+                                            <button pButton pRipple icon="pi pi-info-circle" [rounded]="true" [text]="true" severity="info"
                                                     (click)="viewOrderDetails(order)" pTooltip="View Details & Locate" tooltipPosition="bottom"></button>
 
                                             <button *ngIf="order.status === 'Created' || order.status === 'Modified'"
@@ -153,118 +154,204 @@ import { OrderService, Order, CachedProduct, OrderItem } from '../service/order.
         </p-dialog>
 
         <!-- NEW ORDER DIALOG -->
-        <p-dialog [(visible)]="orderDialog" [style]="{width: '650px'}" header="Create New Order" [modal]="true" class="p-fluid">
+        <p-dialog [(visible)]="orderDialog" [style]="{width: '900px'}" header="Nouvelle Commande Client" [modal]="true" [draggable]="false" [resizable]="false" styleClass="p-fluid rounded-xl shadow-2xl">
             <ng-template pTemplate="content">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="field col-span-1">
-                        <label for="firstName">First Name</label>
-                        <input type="text" pInputText id="firstName" [(ngModel)]="newOrder.firstName" required autofocus />
-                    </div>
-                    <div class="field col-span-1">
-                        <label for="lastName">Last Name</label>
-                        <input type="text" pInputText id="lastName" [(ngModel)]="newOrder.lastName" required />
-                    </div>
-                </div>
-                <div class="field mb-6">
-                    <label for="phone">Phone Number</label>
-                    <input type="text" pInputText id="phone" [(ngModel)]="newOrder.phone" required />
-                </div>
-
-                <div class="border-t pt-4">
-                    <h6 class="text-lg font-semibold mb-3">Order Items</h6>
+                <div class="flex flex-col gap-8 mt-4 px-2">
                     
-                    <div class="flex gap-4 items-end mb-4 bg-surface-50 p-3 rounded shadow-sm">
-                        <div class="flex-1">
-                            <label class="block mb-1">Select Product</label>
-                            <p-select [options]="availableProducts" [(ngModel)]="selectedProduct" optionLabel="name" placeholder="Choose a product" appendTo="body" [style]="{width: '100%'}"></p-select>
+                    <!-- Section: Informations Client -->
+                    <div class="section-group">
+                        <div class="flex items-center gap-3 mb-4 border-b pb-2">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                <i class="pi pi-user text-blue-600"></i>
+                            </div>
+                            <span class="font-bold text-gray-800 uppercase tracking-widest text-xs">Informations Client</span>
                         </div>
-                        <div class="w-32">
-                            <label class="block mb-1">Quantity</label>
-                            <p-inputNumber [(ngModel)]="itemQuantity" [min]="1" [showButtons]="true"></p-inputNumber>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="field">
+                                <label class="font-bold text-xs text-gray-500 mb-1 block">PRÉNOM</label>
+                                <input type="text" pInputText id="firstName" [(ngModel)]="newOrder.firstName" placeholder="Prénom" class="w-full" required autofocus />
+                            </div>
+                            <div class="field">
+                                <label class="font-bold text-xs text-gray-500 mb-1 block">NOM</label>
+                                <input type="text" pInputText id="lastName" [(ngModel)]="newOrder.lastName" placeholder="Nom" class="w-full" required />
+                            </div>
+                            <div class="field">
+                                <label class="font-bold text-xs text-gray-500 mb-1 block">TÉLÉPHONE</label>
+                                <input type="text" pInputText id="phone" [(ngModel)]="newOrder.phone" placeholder="Numéro" class="w-full" required />
+                            </div>
                         </div>
-                        <p-button icon="pi pi-plus" (onClick)="addItem()" [disabled]="!selectedProduct"></p-button>
                     </div>
 
-                    <p-table [value]="currentItems" class="mb-4">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th>Product</th>
-                                <th>Price</th>
-                                <th>Qty</th>
-                                <th>Total</th>
-                                <th style="width: 3rem"></th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
-                            <tr>
-                                <td>{{ item.productName }}</td>
-                                <td>{{ item.unitPrice | currency:'TND':'DT ' }}</td>
-                                <td>{{ item.quantity }}</td>
-                                <td>{{ (item.unitPrice * item.quantity) | currency:'TND':'DT ' }}</td>
-                                <td>
-                                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text" (click)="removeItem(rowIndex)"></button>
-                                </td>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="footer">
-                             <tr *ngIf="currentItems.length > 0">
-                                <td colspan="3" class="text-right font-bold">Grand Total:</td>
-                                <td class="text-blue-600 font-bold text-lg">{{ calculateTotal() | currency:'TND':'DT ' }}</td>
-                                <td></td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
+                    <!-- Section: Sélection des Produits -->
+                    <div class="section-group">
+                        <div class="flex items-center gap-3 mb-4 border-b pb-2">
+                            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                                <i class="pi pi-shopping-bag text-indigo-600"></i>
+                            </div>
+                            <span class="font-bold text-gray-800 uppercase tracking-widest text-xs">Articles de la Commande</span>
+                        </div>
+                        
+                        <!-- Mini-form for adding items -->
+                        <div class="bg-indigo-50/50 p-5 rounded-xl border border-indigo-100 mb-4 flex gap-6 items-end shadow-sm">
+                            <div class="flex-1 min-w-0">
+                                <label class="font-semibold text-xs text-indigo-700 mb-1 block uppercase">Sélectionner un produit</label>
+                                <p-select [options]="availableProducts" [(ngModel)]="selectedProduct" optionLabel="name" placeholder="Rechercher un produit..." appendTo="body" class="w-full shadow-sm"></p-select>
+                            </div>
+                            <div class="flex-none w-48">
+                                <label class="font-semibold text-xs text-indigo-700 mb-1 block uppercase">Quantité</label>
+                                <p-inputNumber [(ngModel)]="itemQuantity" [min]="1" [showButtons]="true" class="shadow-sm"></p-inputNumber>
+                            </div>
+                            <div class="flex-none">
+                                <p-button label="Ajouter" icon="pi pi-plus" (onClick)="addItem()" [disabled]="!selectedProduct" [raised]="true" severity="help" class="px-2 h-[42px]"></p-button>
+                            </div>
+                        </div>
+        
+                        <!-- Items Table -->
+                        <div class="rounded-xl border border-gray-100 overflow-hidden shadow-sm">
+                            <p-table [value]="currentItems" styleClass="p-datatable-sm">
+                                <ng-template pTemplate="header">
+                                    <tr class="bg-gray-50">
+                                        <th class="text-xs text-gray-400 font-bold uppercase py-3 pl-4">Produit</th>
+                                        <th class="text-xs text-gray-400 font-bold uppercase py-3">Prix Unitaire</th>
+                                        <th class="text-xs text-gray-400 font-bold uppercase py-3">Quantité</th>
+                                        <th class="text-xs text-gray-400 font-bold uppercase py-3">Total</th>
+                                        <th style="width: 3rem" class="bg-gray-50"></th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+                                    <tr>
+                                        <td class="pl-4 font-semibold text-gray-700">{{ item.productName }}</td>
+                                        <td class="text-gray-500">{{ item.unitPrice | currency:'TND':'DT ' }}</td>
+                                        <td>
+                                            <p-tag [value]="item.quantity.toString()" severity="info" [rounded]="true"></p-tag>
+                                        </td>
+                                        <td class="font-bold text-gray-800">{{ (item.unitPrice * item.quantity) | currency:'TND':'DT ' }}</td>
+                                        <td>
+                                            <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text" (click)="removeItem(rowIndex)"></button>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-6 text-gray-400 italic">Aucun article dans cette commande.</td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="footer">
+                                    <tr *ngIf="currentItems.length > 0" class="bg-indigo-50/30">
+                                        <td colspan="3" class="text-right py-4 pr-3 font-bold text-indigo-900 border-t border-indigo-100">MONTANT TOTAL :</td>
+                                        <td class="text-indigo-600 font-black text-xl py-4 border-t border-indigo-100">{{ calculateTotal() | currency:'TND':'DT ' }}</td>
+                                        <td class="border-t border-indigo-100"></td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
                 </div>
             </ng-template>
 
             <ng-template pTemplate="footer">
-                <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-                <button pButton pRipple label="Submit Order" icon="pi pi-check" class="p-button-primary" 
-                        [disabled]="currentItems.length === 0 || !newOrder.firstName || !newOrder.lastName || !newOrder.phone"
-                        (click)="saveOrder()"></button>
+                <div class="flex justify-end items-center gap-3 p-4 bg-gray-50 rounded-b-xl border-t">
+                    <p-button label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="hideDialog()" class="px-2"></p-button>
+                    <p-button label="Submit Order" icon="pi pi-check" severity="success" 
+                            [disabled]="currentItems.length === 0 || !newOrder.firstName || !newOrder.lastName || !newOrder.phone"
+                            (onClick)="saveOrder()" [raised]="true" class="px-4"></p-button>
+                </div>
             </ng-template>
         </p-dialog>
 
-        <!-- ORDER DETAILS DIALOG -->
-        <p-dialog [(visible)]="orderDetailsDialog" [style]="{width: '700px'}" header="Order Details" [modal]="true" class="p-fluid">
+        <!-- ORDER DETAILS DIALOG - PREMIUM REDESIGN -->
+        <p-dialog [(visible)]="orderDetailsDialog" [style]="{width: '800px'}" header="Order Details & Preparation" [modal]="true" 
+                 [draggable]="false" [resizable]="false" styleClass="p-fluid rounded-2xl shadow-2xl overflow-hidden border-0">
+            <ng-template pTemplate="header">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-200">
+                        <i class="pi pi-shopping-bag text-white"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl font-bold text-gray-900 tracking-tight">Order Details</span>
+                        <span class="text-xs text-gray-500 font-medium uppercase tracking-wider">Manager Control View</span>
+                    </div>
+                </div>
+            </ng-template>
+
             <ng-template pTemplate="content">
-                <div *ngIf="selectedOrderDetails">
-                    <div class="mb-4 bg-blue-50 p-3 rounded">
-                        <p class="m-0"><span class="font-bold">Client:</span> {{ selectedOrderDetails.firstName }} {{ selectedOrderDetails.lastName }}</p>
-                        <p class="m-0"><span class="font-bold">Phone:</span> {{ selectedOrderDetails.phone }}</p>
+                <div *ngIf="selectedOrderDetails" class="px-1 py-4">
+                    <!-- Client & Info Card (Same as Agent for Parity) -->
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="bg-emerald-50/50 border border-emerald-100 p-5 rounded-2xl">
+                            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-widest block mb-2">Customer Information</span>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                                    <i class="pi pi-user text-emerald-600"></i>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-gray-800">{{ selectedOrderDetails.firstName }} {{ selectedOrderDetails.lastName }}</span>
+                                    <span class="text-xs text-gray-500">{{ selectedOrderDetails.phone || 'No phone provided' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50/50 border border-indigo-100 p-5 rounded-2xl">
+                            <span class="text-[10px] font-bold text-indigo-700 uppercase tracking-widest block mb-2">Preparation Status</span>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                    <i class="pi pi-info-circle text-indigo-600"></i>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-gray-800">Status: {{ selectedOrderDetails.status }}</span>
+                                    <span class="text-xs text-gray-500">Order Ref: {{ selectedOrderDetails.orderNumber || 'Pending' }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     
-                    <h4 class="text-lg font-medium mb-3">Products to Prepare</h4>
-                    <p-table [value]="selectedOrderDetails.items">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th>Product</th>
-                                <th>Quantity</th>
-                                <th>Location</th>
-                                <th>Locate</th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-item>
-                            <tr>
-                                <td class="font-medium">{{ item.productName }}</td>
-                                <td><p-tag [value]="item.quantity?.toString()" severity="info"></p-tag></td>
-                                <td>
-                                    <div class="flex align-items-center gap-2">
-                                        <i class="pi pi-map-marker text-blue-500"></i>
-                                        <span class="font-semibold">{{ getProductAddress(item.productId) }}</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <button pButton pRipple icon="pi pi-search" class="p-button-rounded p-button-info p-button-outlined" 
-                                            (click)="triggerLED(item.productId)" pTooltip="Locate in warehouse" tooltipPosition="bottom"></button>
-                                </td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
+                    <!-- Item List (Same as Agent for Parity) -->
+                    <div class="border rounded-2xl overflow-hidden shadow-sm bg-white">
+                        <div class="bg-gray-50/80 px-4 py-3 border-b flex justify-between items-center font-bold text-xs uppercase tracking-widest text-gray-500">
+                            <span>Product Inventory & Warehouse Map</span>
+                            <span class="text-indigo-600">{{ selectedOrderDetails.items.length }} Items Total</span>
+                        </div>
+                        <p-table [value]="selectedOrderDetails.items" styleClass="p-datatable-sm">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th class="w-48">Description</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="pl-8">Physical Location</th>
+                                    <th class="text-center w-32">SLP Locator</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-item>
+                                <tr class="hover:bg-indigo-50/30 transition-colors border-b last:border-0">
+                                    <td class="font-bold text-gray-800">{{ item.productName }}</td>
+                                    <td class="text-center">
+                                        <p-tag [value]="item.quantity?.toString()" severity="info" [rounded]="true" styleClass="px-2 font-bold"></p-tag>
+                                    </td>
+                                    <td class="pl-8">
+                                        <div class="flex items-center gap-2">
+                                            <i class="pi pi-map-marker text-blue-500"></i>
+                                            <span class="font-semibold text-gray-700">{{ getProductAddress(item.productId) }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <p-button 
+                                            [label]="locationTimers[item.productId] > 0 ? locationTimers[item.productId] + 's' : ''"
+                                            [icon]="locationTimers[item.productId] > 0 ? '' : 'pi pi-eye'" 
+                                            [rounded]="true" [outlined]="true" [text]="true" 
+                                            [severity]="locationTimers[item.productId] > 0 ? 'warn' : 'info'" 
+                                            [disabled]="locationTimers[item.productId] > 0"
+                                            (onClick)="triggerLED(item.productId)" 
+                                            pTooltip="Locate in warehouse" tooltipPosition="bottom">
+                                        </p-button>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
                 </div>
             </ng-template>
             <ng-template pTemplate="footer">
-                <button pButton pRipple label="Close" icon="pi pi-times" class="p-button-text" (click)="orderDetailsDialog = false"></button>
+                <div class="flex justify-end items-center gap-3 p-4 bg-gray-50 rounded-b-xl border-t">
+                    <p-button label="Close View" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="orderDetailsDialog = false" class="px-2"></p-button>
+                </div>
             </ng-template>
         </p-dialog>
     `,
@@ -287,12 +374,15 @@ export class OrderComponent implements OnInit {
     selectedAgent: any = null;
     assignmentRemark: string = '';
     selectedOrder: Order | null = null;
+    locationTimers: { [key: string]: number } = {};
+    private activeIntervals: { [key: string]: any } = {};
     
     // Details properties
     orderDetailsDialog: boolean = false;
     selectedOrderDetails: Order | null = null;
 
     private orderService = inject(OrderService);
+    private productService = inject(RealProductService);
     private messageService = inject(MessageService);
 
     ngOnInit() {
@@ -480,13 +570,42 @@ export class OrderComponent implements OnInit {
     }
 
     triggerLED(productId: string) {
-        const address = this.getProductAddress(productId);
-        console.log(`[LED] Signal sent to turn on LED at warehouse address: ${address}`);
-        this.messageService.add({
-            severity: 'info',
-            summary: 'LED Activated',
-            detail: `Product location (${address}) is highlighted.`,
-            life: 3000
+        this.productService.locateProduct(productId).subscribe({
+            next: () => {
+                this.messageService.add({
+                    severity: 'success',
+                    summary: 'LED Activated',
+                    detail: `Hardware signal sent for product location.`,
+                    life: 2000
+                });
+
+                // Start countdown (10s)
+                this.locationTimers[productId] = 10;
+                
+                if (this.activeIntervals[productId]) {
+                    clearInterval(this.activeIntervals[productId]);
+                }
+
+                this.activeIntervals[productId] = setInterval(() => {
+                    if (this.locationTimers[productId] > 0) {
+                        this.locationTimers[productId]--;
+                    }
+                    
+                    if (this.locationTimers[productId] <= 0) {
+                        clearInterval(this.activeIntervals[productId]);
+                        delete this.locationTimers[productId];
+                        delete this.activeIntervals[productId];
+                    }
+                }, 1000);
+            },
+            error: () => {
+                this.messageService.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: `Could not reach the location service.`,
+                    life: 3000
+                });
+            }
         });
     }
 }

@@ -13,6 +13,8 @@ export interface Product {
     expiryDate: string;
     warehouseAddress: string;
     reorderQuantity: number;
+    slpIp?: string;
+    slpPin?: number;
 }
 
 export interface ProductRequest {
@@ -25,6 +27,8 @@ export interface ProductRequest {
     expiryDate: string;
     warehouseAddress: string;
     reorderQuantity: number;
+    slpIp?: string;
+    slpPin?: number;
 }
 
 @Injectable({
@@ -53,5 +57,9 @@ export class RealProductService {
 
     deleteProduct(id: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
+
+    locateProduct(id: string): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/${id}/locate`, {});
     }
 }

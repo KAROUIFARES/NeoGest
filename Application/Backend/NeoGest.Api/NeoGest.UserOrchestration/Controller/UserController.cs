@@ -1,16 +1,7 @@
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using NeGest.UserOrchestration.Dto.Response;
 using NeGesto.UserOrchestration.Dtos;
-using NeGesto.UserOrchestration.Entites;
 using NeoGest.User.UserOrchestration.Repository;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Logging;
-using System.Net.Http;
-using Microsoft.Extensions.Configuration;
 
 namespace NeoGest.UserOrchestration.Controller
 {
@@ -23,7 +14,7 @@ namespace NeoGest.UserOrchestration.Controller
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
 
-        public UserController(IUserOrchestrationRepository repository, 
+        public UserController(IUserOrchestrationRepository repository,
                               ILogger<UserController> logger,
                               IHttpClientFactory httpClientFactory,
                               IConfiguration configuration)
@@ -111,10 +102,10 @@ namespace NeoGest.UserOrchestration.Controller
         public async Task<IActionResult> LoginAsync([FromBody] UserLoginRequest request)
         {
             var deviceInfo = $"IP:{HttpContext.Connection.RemoteIpAddress} | UA:{Request.Headers["User-Agent"]}";
-            try 
+            try
             {
                 var authResponse = await _repository.LoginAsync(request, deviceInfo);
-                
+
                 if (authResponse == null)
                     return Unauthorized(new { Message = "Identifiants invalides ou compte désactivé.", Status = false });
 
@@ -132,7 +123,7 @@ namespace NeoGest.UserOrchestration.Controller
         {
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
-            
+
             var response = await _repository.LogoutAsync(userId!, token, request.RefreshToken);
             return response.Status ? Ok(response) : BadRequest(response);
         }
@@ -212,7 +203,7 @@ namespace NeoGest.UserOrchestration.Controller
                 var client = _httpClientFactory.CreateClient();
                 client.Timeout = TimeSpan.FromSeconds(5);
                 var response = await client.GetAsync(url);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var content = await response.Content.ReadAsStringAsync();

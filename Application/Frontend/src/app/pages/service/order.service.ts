@@ -8,6 +8,8 @@ export interface OrderItem {
     unitPrice?: number;
     quantity: number;
     warehouseAddress?: string;
+    slpIp?: string;
+    slpPin?: number;
 }
 
 export interface Order {
@@ -32,6 +34,8 @@ export interface CachedProduct {
     price: number;
     availableQuantity: number;
     warehouseAddress?: string;
+    slpIp?: string;
+    slpPin?: number;
 }
 
 @Injectable({

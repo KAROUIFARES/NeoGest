@@ -10,5 +10,7 @@ namespace NeoGest.OrderService.Entities
         public decimal Price { get; set; }
         public int AvailableQuantity { get; set; }
         public string WarehouseAddress { get; set; } = string.Empty;
+        public string? SlpIp { get; set; }
+        public int? SlpPin { get; set; }
     }
 }
