@@ -16,11 +16,13 @@ export interface AuthResponse {
     user: any;
 }
 
+import { API_BASE_URL } from '../../api-config';
+
 @Injectable({
     providedIn: 'root'
 })
 export class AuthService {
-    private readonly API_URL = 'http://localhost:5200/neogest/api/user';
+    private readonly API_URL = `${API_BASE_URL}/neogest/api/user`;
     private readonly ACCESS_TOKEN_KEY = 'access_token';
     private readonly REFRESH_TOKEN_KEY = 'refresh_token';
     private readonly USER_KEY = 'user_data';

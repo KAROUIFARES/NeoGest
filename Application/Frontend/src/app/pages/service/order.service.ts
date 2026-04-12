@@ -38,11 +38,13 @@ export interface CachedProduct {
     slpPin?: number;
 }
 
+import { API_BASE_URL } from '../../api-config';
+
 @Injectable({
     providedIn: 'root'
 })
 export class OrderService {
-    private readonly API_URL = 'http://localhost:5200/neogest/api/orders';
+    private readonly API_URL = `${API_BASE_URL}/neogest/api/orders`;
     private http = inject(HttpClient);
 
     getOrders(): Observable<Order[]> {
@@ -54,7 +56,7 @@ export class OrderService {
     }
 
     getHubAgents(): Observable<any[]> {
-        return this.http.get<any[]>('http://localhost:5200/neogest/api/user/hubagents');
+        return this.http.get<any[]>(`${API_BASE_URL}/neogest/api/user/hubagents`);
     }
 
     getProducts(): Observable<CachedProduct[]> {

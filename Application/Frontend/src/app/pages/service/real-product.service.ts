@@ -31,11 +31,13 @@ export interface ProductRequest {
     slpPin?: number;
 }
 
+import { API_BASE_URL } from '../../api-config';
+
 @Injectable({
     providedIn: 'root'
 })
 export class RealProductService {
-    private apiUrl = 'http://localhost:5200/product'; // Routed by Ocelot to 5000/api/Product
+    private apiUrl = `${API_BASE_URL}/product`; // Routed by Ocelot to 5000/api/Product
 
     constructor(private http: HttpClient) {}
 

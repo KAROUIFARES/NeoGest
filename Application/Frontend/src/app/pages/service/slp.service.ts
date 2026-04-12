@@ -17,12 +17,14 @@ export interface SLPRequest {
     totalPins?: number;
 }
 
+import { API_BASE_URL } from '../../api-config';
+
 @Injectable({
     providedIn: 'root'
 })
 export class SLPService {
     private http = inject(HttpClient);
-    private readonly baseUrl = 'http://localhost:5000/api/SLP';
+    private readonly baseUrl = `${API_BASE_URL}/neogest/api/slp`;
 
     getSLPs(): Observable<SLP[]> {
         return this.http.get<SLP[]>(this.baseUrl);

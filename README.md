@@ -23,6 +23,7 @@ NeoGest is an integrated management platform (WMS/ERP) featuring real-time RFID 
   - HubManager creates orders and assigns Hub Agents.
   - HubAgent views assigned orders using a **Premium Preparation Sheet**, locates products physically via SLP, and marks orders as prepared.
   - Prices displayed in **Tunisian Dinar (DT)**.
+- **Mobile-Ready**: Application fully accessible from any device on the **local network** (phone, tablet) without any configuration change. The frontend auto-detects the server IP.
 - **Premium UI Harmonization**: Shared design system across all management modules featuring vibrant colors, glassmorphism elements, and professional micro-animations.
 - **Event-Driven Sync**: Asynchronous stock synchronization between Product and Order services via MassTransit (RabbitMQ).
 - **NeoGest Branding**: Custom logo displayed in browser tab, login form, and navbar.
@@ -51,10 +52,12 @@ NeoGest is an integrated management platform (WMS/ERP) featuring real-time RFID 
 
 | Service | Port | Role |
 |---|---|---|
-| **Ocelot API Gateway** | `:5200` | Routing, Auth (JWT) |
+| **Ocelot API Gateway** | `:5200` | Routing, CORS, API Key, JWT |
 | **UserOrchestration** | `:5219` | Identity, RBAC, Attendance |
 | **ProductService** | `:5000` | Inventory master & SLP Trigger |
 | **OrderService** | `:5001` | Order lifecycle |
+
+> All API calls are routed through the Gateway on port **5200**. The SLP service is also proxied via Ocelot (`/neogest/api/slp`).
 
 ### Hardware (SLP & SGP)
 
@@ -115,10 +118,14 @@ Start all four: `ApiGateway`, `UserOrchestration`, `ProductService`, `OrderServi
 ```bash
 cd Application/Frontend
 npm install
-ng serve
+ng serve --host 0.0.0.0
 ```
 
-Open `http://localhost:4200`
+- **From PC**: Open `http://localhost:4200`
+- **From phone/tablet (same network)**: Open `http://<PC-local-IP>:4200`  
+  *(e.g. `http://192.168.0.173:4200`)*
+
+> 💡 The frontend automatically detects the server address using `window.location.hostname`, so all API calls are correctly routed to the PC hosting the backend — no manual configuration needed.
 
 ### 3. Automatic Startup (Recommended)
 
@@ -128,6 +135,15 @@ Open `http://localhost:4200`
 
 # Bash
 ./run_neogest.sh
+```
+
+### 4. Windows Firewall (for mobile access)
+
+Run the following commands **as Administrator** to allow phone/tablet access:
+
+```powershell
+netsh advfirewall firewall add rule name="NeoGest Angular" dir=in action=allow protocol=TCP localport=4200
+netsh advfirewall firewall add rule name="NeoGest Gateway" dir=in action=allow protocol=TCP localport=5200
 ```
 
 ---
@@ -142,5 +158,5 @@ Open `http://localhost:4200`
 
 ---
 
-*Developed as part of an Advanced Industrial Technologies Engineering final project (PFAII).*
+*Developed as part of an Advanced Industrial Technologies Engineering final project (PFAII).*  
 *Specialise in Innovative Management Methods — NeoGest © 2025*

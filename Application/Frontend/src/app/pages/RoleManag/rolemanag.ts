@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { TagModule } from 'primeng/tag';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
+import { API_BASE_URL } from '../../api-config';
 
 interface Role {
     name: string;
@@ -94,7 +95,7 @@ export class RoleManag implements OnInit {
 
     private http = inject(HttpClient);
     private messageService = inject(MessageService);
-    private readonly API_URL = 'http://localhost:5200/neogest/api/user/roles';
+    private readonly API_URL = `${API_BASE_URL}/neogest/api/user/roles`;
 
     ngOnInit() {
         this.loadRoles();

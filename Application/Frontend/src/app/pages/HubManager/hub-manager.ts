@@ -6,6 +6,7 @@ import { MessageService } from 'primeng/api';
 import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
+import { API_BASE_URL } from '../../api-config';
 
 @Component({
     selector: 'app-hub-agents',
@@ -52,7 +53,7 @@ import { TagModule } from 'primeng/tag';
 export class HubAgents implements OnInit {
     agents: any[] = [];
     loadingAgents = true;
-    private API_URL_USER = 'http://localhost:5200/neogest/api/user';
+    private API_URL_USER = `${API_BASE_URL}/neogest/api/user`;
     private http = inject(HttpClient);
 
     constructor(private messageService: MessageService) {}

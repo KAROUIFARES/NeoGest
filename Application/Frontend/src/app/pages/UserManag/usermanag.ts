@@ -18,6 +18,7 @@ import { PasswordModule } from 'primeng/password';
 import { SelectModule } from 'primeng/select';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { DividerModule } from 'primeng/divider';
+import { API_BASE_URL } from '../../api-config';
 
 // ─── Custom validator ─────────────────────────────────────────────────────────
 function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -528,8 +529,8 @@ export class UserManag implements OnInit {
     private fb = inject(FormBuilder);
     private messageService = inject(MessageService);
 
-    private readonly API_URL = 'http://localhost:5200/neogest/api/user';
-    private readonly POINTAGE_URL = 'http://localhost:5200/neogest/api/pointage';
+    private readonly API_URL = `${API_BASE_URL}/neogest/api/user`;
+    private readonly POINTAGE_URL = `${API_BASE_URL}/neogest/api/pointage`;
 
     intervalId: any;
 

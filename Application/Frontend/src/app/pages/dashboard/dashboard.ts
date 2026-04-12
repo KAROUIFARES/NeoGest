@@ -7,6 +7,7 @@ import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { AuthService } from '../service/auth.service';
 import { HttpClient } from '@angular/common/http';
+import { API_BASE_URL } from '../../api-config';
 
 @Component({
     selector: 'app-dashboard',
@@ -348,8 +349,8 @@ export class Dashboard implements OnInit, OnDestroy {
     private http = inject(HttpClient);
     private intervalId: any;
 
-    private readonly API_URL = 'http://localhost:5200/neogest/api/user';
-    private readonly POINTAGE_URL = 'http://localhost:5200/neogest/api/pointage';
+    private readonly API_URL = `${API_BASE_URL}/neogest/api/user`;
+    private readonly POINTAGE_URL = `${API_BASE_URL}/neogest/api/pointage`;
 
     ngOnInit() {
         this.userRole = this.authService.getRole();

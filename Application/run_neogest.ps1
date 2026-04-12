@@ -22,7 +22,7 @@ Start-InNewWindow "Product Service (5000)" "dotnet run --urls=http://localhost:5
 Start-InNewWindow "Order Service (5001)" "dotnet run --urls=http://localhost:5001" "Backend/NeoGest.Api/NeoGest.HubService/NeoGest.OrderService"
 
 # 5. Frontend
-Start-InNewWindow "Frontend (4200)" "npm run start" "Frontend"
+Start-InNewWindow "Frontend (4200)" "ng serve --host 0.0.0.0" "Frontend"
 
 Write-Host "`nAll services are starting in separate windows." -ForegroundColor Green
 Write-Host "Check the new terminal windows for live logs."
